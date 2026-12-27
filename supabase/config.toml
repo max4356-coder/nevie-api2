@@ -1,4 +1,4 @@
-project_id = "REPLACE_WITH_PROJECT_REF"
+project_id = "cakgnmqrgfrjpypvawel"
 
 [functions.nevie-api]
 verify_jwt = false
