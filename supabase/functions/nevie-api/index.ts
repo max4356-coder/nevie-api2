@@ -70,11 +70,17 @@ Deno.serve(async (req) => {
       const response = await db("/rest/v1/movies?select=*&order=created_at.desc");
       if (!response.ok) return fail(await response.text(), response.status);
       const rows = await response.json();
+      const cleanUrl = (value: unknown) => {
+        const input = String(value || "").trim();
+        const match = input.match(/^\\[.*?\\]\\((https?:\\/\\/[^\\s)]+)\\)$/);
+        return match ? match[1] : input || null;
+      };
       return json(rows.map((movie: any) => ({
         ...movie,
-        video_url: movie.video_url || (movie.video_key
+        video_url: cleanUrl(movie.video_url) || (movie.video_key
           ? supabaseUrl + "/storage/v1/object/public/nevie-videos/" + movie.video_key
           : null),
+        poster_url: cleanUrl(movie.poster_url),
       })));
     }
 
