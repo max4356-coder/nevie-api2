@@ -1,0 +1,4 @@
+project_id = "REPLACE_WITH_PROJECT_REF"
+
+[functions.nevie-api]
+verify_jwt = false
