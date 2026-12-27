@@ -37,7 +37,9 @@ async function isAdmin(req: Request, secret: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const url = new URL(req.url);
-  const route = url.pathname.split("/").filter(Boolean).slice(1).join("/");
+  const segments = url.pathname.split("/").filter(Boolean);
+  const functionIndex = segments.indexOf("nevie-api");
+  const route = segments.slice(functionIndex >= 0 ? functionIndex + 1 : segments.length).join("/");
   const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const adminPin = Deno.env.get("ADMIN_PIN") || "";
