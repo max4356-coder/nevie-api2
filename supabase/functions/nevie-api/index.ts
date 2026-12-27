@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       const rows = await response.json();
       const cleanUrl = (value: unknown) => {
         const input = String(value || "").trim();
-        const match = input.match(/^\\[.*?\\]\\((https?:\\/\\/[^\\s)]+)\\)$/);
+        const match = input.match(/^\[.*?\]\((https?:\/\/[^\s)]+)\)$/);
         return match ? match[1] : input || null;
       };
       return json(rows.map((movie: any) => ({
