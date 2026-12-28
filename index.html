@@ -159,8 +159,8 @@ function chatEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 async function chatEnsureProfile(){
  const u=authSession?.user;if(!u)throw Error('Сначала войди в аккаунт Nevie.');
  const {data:existing,error:readError}=await supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url').eq('id',u.id).maybeSingle();
- if(readError)throw readError;if(existing)return existing;
- let base=String(u.user_metadata?.display_name||u.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18);if(base.length<3)base='user';
+ if(readError)throw readError;const requested=String(u.user_metadata?.username||'').toLowerCase();if(existing){if(requested&&requested!==existing.username){const {data:updated,error:updateError}=await supabaseClient.from('chat_profiles').update({username:requested,display_name:u.user_metadata?.display_name||existing.display_name}).eq('id',u.id).select().single();if(updateError)throw updateError;return updated}return existing}
+ let base=String(requested||u.user_metadata?.display_name||u.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18);if(base.length<3)base='user';
  for(let i=0;i<20;i++){const username=i?base.slice(0,18)+i:base;const {data,error}=await supabaseClient.from('chat_profiles').insert({id:u.id,username,display_name:u.user_metadata?.display_name||u.email?.split('@')[0]||'Пользователь'}).select().single();if(!error)return data;if(error.code!=='23505')throw error}
  throw Error('Не удалось создать профиль мессенджера.');
 }
