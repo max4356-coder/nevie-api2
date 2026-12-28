@@ -1,6 +1,6 @@
 const cors = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -134,6 +134,31 @@ Deno.serve(async (req) => {
       const result = await response.json();
       if (!response.ok) return fail(result.message || "Не удалось сохранить фильм.", response.status);
       return json({ ok: true, id: result[0]?.id });
+    }
+
+    if (route.startsWith("movies/") && req.method === "PATCH") {
+      const id = route.slice("movies/".length);
+      const body = await req.json();
+      const allowed = ["title","description","age_rating","kind","collection","season","episode","video_key","video_url","poster_url"];
+      const record: Record<string, unknown> = {};
+      for (const key of allowed) if (Object.prototype.hasOwnProperty.call(body, key)) record[key] = body[key];
+      if (record.title !== undefined && !String(record.title || "").trim()) return fail("Укажи название.");
+      if (record.age_rating !== undefined && !["0+","6+","12+","16+","18+"].includes(String(record.age_rating))) return fail("Неверное возрастное ограничение.");
+      if (record.kind !== undefined && !["movie","part","series"].includes(String(record.kind))) return fail("Неверный тип записи.");
+      if (record.title !== undefined) record.title = String(record.title).trim();
+      if (record.description !== undefined) record.description = String(record.description || "");
+      if (record.collection !== undefined) record.collection = String(record.collection || "").trim() || null;
+      for (const key of ["video_url","poster_url","video_key"]) if (record[key] !== undefined) record[key] = String(record[key] || "").trim() || null;
+      for (const key of ["season","episode"]) if (record[key] !== undefined) record[key] = Math.max(0, Number(record[key] || 0));
+      const response = await db("/rest/v1/movies?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(record),
+      });
+      if (!response.ok) return fail("Не удалось сохранить изменения: " + await response.text(), response.status);
+      const rows = await response.json();
+      if (!rows.length) return fail("Запись не найдена.", 404);
+      return json({ ok: true });
     }
 
     if (route.startsWith("movies/") && req.method === "DELETE") {
