@@ -20,16 +20,19 @@ import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.webkit.WebViewAssetLoader;
 
 import com.google.firebase.messaging.FirebaseMessaging;
 
 public class MainActivity extends Activity {
-    private static final String START_URL = "https://max4356-coder.github.io/nevie-api2/";
+    private static final String APP_ORIGIN = "https://appassets.androidplatform.net";
+    private static final String START_URL = APP_ORIGIN + "/assets/index.html";
     private static final int FILE_CHOOSER_REQUEST = 1001;
     private static final int NOTIFICATION_PERMISSION_REQUEST = 1002;
 
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private WebViewAssetLoader assetLoader;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +41,10 @@ public class MainActivity extends Activity {
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(17, 17, 17));
 
         requestNotificationPermission();
+
+        assetLoader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(17, 17, 17));
@@ -63,10 +70,15 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-                if (scheme.equals("https") || scheme.equals("http")) return false;
+                if (APP_ORIGIN.equals(uri.getHost()) || scheme.equals("https") || scheme.equals("http")) return false;
                 try {
                     startActivity(new Intent(Intent.ACTION_VIEW, uri));
                 } catch (ActivityNotFoundException e) {
@@ -94,16 +106,10 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState == null) {
-            webView.loadUrl(getNotificationUrl(getIntent()));
+            webView.loadUrl(START_URL);
         } else {
             webView.restoreState(savedInstanceState);
         }
-    }
-
-    private String getNotificationUrl(Intent intent) {
-        String target = intent == null ? null : intent.getStringExtra("nevie_notification_url");
-        if (target == null || !target.startsWith("/")) return START_URL;
-        return START_URL + target.substring(1);
     }
 
     private void requestNotificationPermission() {
@@ -119,7 +125,7 @@ public class MainActivity extends Activity {
     private class NevieBridge {
         @JavascriptInterface
         public void requestFcmToken() {
-            if (webView == null || webView.getUrl() == null || !webView.getUrl().startsWith(START_URL)) return;
+            if (webView == null || webView.getUrl() == null || !webView.getUrl().startsWith(APP_ORIGIN)) return;
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                 if (!task.isSuccessful() || webView == null) return;
                 String token = task.getResult();
@@ -136,7 +142,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (webView != null) webView.loadUrl(getNotificationUrl(intent));
+        if (webView != null) webView.loadUrl(START_URL);
     }
 
     @Override
