@@ -54,7 +54,7 @@ header #signInBtn:not(.hidden),header #accountBtn:not(.hidden){display:inline-fl
 /* Nevie bottom navigation */
 body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 #appMain{padding-bottom:34px}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:#111f;border-top:1px solid #343434;backdrop-filter:blur(16px)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:#111f;border-top:1px solid #343434;backdrop-filter:blur(16px)}
 .messenger-subnav{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:101;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px 12px;background:#111f;border-top:1px solid #343434;backdrop-filter:blur(16px)}body.messenger-open-nav #messengerModal{bottom:calc(124px + env(safe-area-inset-bottom))!important}.messenger-subnav.visible{display:grid}.messenger-subnav button{background:#292929;color:#aaa;border:1px solid transparent;border-radius:9px;padding:7px 8px;font-size:12px;min-height:34px}.messenger-subnav button.active{background:#301318;color:#fff;border-color:#76202b}
 .bottom-nav.visible{display:grid}
 .bottom-nav button{background:transparent;color:#aaa;border:1px solid transparent;border-radius:12px;padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;min-height:52px}
