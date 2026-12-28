@@ -355,6 +355,34 @@ html[data-theme="light"] #messengerModal .chat-layout.chat-has-selection #chatCo
 html[data-theme="light"] #messengerModal .chat-layout.chat-has-selection #chatCompose input#chatText{background:#f2f3f5!important;color:#17191d!important}
 
 
+/* Direct chat: completely remove the Messages/Settings bottom navigation. It must remain on the contact list and Settings screens. */
+body.chat-in-direct #bottomNav,
+body.chat-in-direct .bottom-nav,
+body.chat-in-direct #navMessages,
+body.chat-in-direct #navSettings{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+body.chat-in-direct{
+  padding-bottom:0!important;
+}
+body.chat-in-direct #messengerModal{
+  position:fixed!important;
+  inset:0!important;
+  bottom:0!important;
+  padding:0!important;
+  margin:0!important;
+  z-index:600!important;
+}
+body.chat-in-direct #messengerModal>.dialog,
+body.chat-in-direct #messengerModal .dialog{
+  height:100dvh!important;
+  max-height:100dvh!important;
+  min-height:100dvh!important;
+  border-radius:0!important;
+}
 /* Hide the global app toolbar only while a direct conversation is open. Keep it on contacts, settings and all other screens. */
 body.chat-in-direct > header{display:none!important}
 
