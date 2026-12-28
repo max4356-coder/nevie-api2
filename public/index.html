@@ -52,16 +52,21 @@ async function watch(m){
    if(!url.includes('video_ext.php')){
      const parts=path.split('/').filter(Boolean);
      let videoPart=parts.find(x=>x.startsWith('video')||x.startsWith('clip'));
+     if(!videoPart&&parsed.searchParams.get('z'))videoPart=(parsed.searchParams.get('z').match(/(?:video|clip)-?\\d+_\\d+/)||[])[0]||'';
      if(videoPart){
        const ids=videoPart.replace(/^clip/,'').replace(/^video/,'');
        const underscore=ids.lastIndexOf('_');
        if(underscore>0){
          const oid=ids.slice(0,underscore),vid=ids.slice(underscore+1);
-         let hash=parsed.searchParams.get('hash')||'';
+         const hash=parsed.searchParams.get('hash')||'';
          embed='https://vk.ru/video_ext.php?oid='+oid+'&id='+vid+(hash?'&hash='+encodeURIComponent(hash):'')+'&hd=2';
        }
      }
    }
+ }
+ if(host==='rutube.ru'||host.endsWith('.rutube.ru')){
+   const match=path.match(/\\/(?:video|play\\/embed)\\/([a-f0-9-]{20,})/i);
+   if(match)embed='https://rutube.ru/play/embed/'+match[1]+'/';
  }
  if(embed){
    video.pause();video.removeAttribute('src');video.classList.add('hidden');
