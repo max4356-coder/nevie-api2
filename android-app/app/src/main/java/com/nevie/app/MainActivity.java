@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
                 for (String resource : request.getResources()) {
                     if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) audioRequested = true;
                 }
-                if (!audioRequested || !APP_ORIGIN.equals(request.getOrigin().getHost())) {
+                if (!audioRequested || request.getOrigin() == null || !APP_ORIGIN.equals(request.getOrigin().getScheme() + "://" + request.getOrigin().getHost())) {
                     request.deny();
                     return;
                 }
