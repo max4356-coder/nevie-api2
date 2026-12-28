@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
     private class NevieBridge {
         @JavascriptInterface
         public void requestFcmToken() {
+            if (webView == null || webView.getUrl() == null || !webView.getUrl().startsWith(START_URL)) return;
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
                 if (!task.isSuccessful() || webView == null) return;
                 String token = task.getResult();
