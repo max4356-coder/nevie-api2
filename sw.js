@@ -6,8 +6,6 @@ self.addEventListener('push',event=>{
  const title=payload.title||'Nevie';
  const options={
   body:payload.body||'У тебя новое сообщение',
-  icon:'./icon-192.png',
-  badge:'./icon-192.png',
   tag:payload.tag||'nevie-message',
   renotify:true,
   data:{url:payload.url||''}
