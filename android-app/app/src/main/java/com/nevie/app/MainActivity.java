@@ -1,12 +1,15 @@
 package com.nevie.app;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
-import android.view.KeyEvent;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -15,17 +18,26 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.google.firebase.messaging.FirebaseMessaging;
+
 public class MainActivity extends Activity {
     private static final String START_URL = "https://max4356-coder.github.io/nevie-api2/";
+    private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 1002;
+
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
-    private static final int FILE_CHOOSER_REQUEST = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(android.graphics.Color.rgb(17, 17, 17));
         getWindow().setNavigationBarColor(android.graphics.Color.rgb(17, 17, 17));
+
+        requestNotificationPermission();
 
         webView = new WebView(this);
         webView.setBackgroundColor(android.graphics.Color.rgb(17, 17, 17));
@@ -47,6 +59,8 @@ public class MainActivity extends Activity {
         cookies.setAcceptCookie(true);
         cookies.setAcceptThirdPartyCookies(webView, true);
 
+        webView.addJavascriptInterface(new NevieBridge(), "NevieNative");
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -67,9 +81,8 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = callback;
-                Intent intent;
                 try {
-                    intent = params.createIntent();
+                    Intent intent = params.createIntent();
                     startActivityForResult(intent, FILE_CHOOSER_REQUEST);
                     return true;
                 } catch (Exception e) {
@@ -81,10 +94,48 @@ public class MainActivity extends Activity {
         });
 
         if (savedInstanceState == null) {
-            webView.loadUrl(START_URL);
+            webView.loadUrl(getNotificationUrl(getIntent()));
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    private String getNotificationUrl(Intent intent) {
+        String target = intent == null ? null : intent.getStringExtra("nevie_notification_url");
+        if (target == null || !target.startsWith("/")) return START_URL;
+        return START_URL + target.substring(1);
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                    NOTIFICATION_PERMISSION_REQUEST);
+        }
+    }
+
+    private class NevieBridge {
+        @JavascriptInterface
+        public void requestFcmToken() {
+            FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
+                if (!task.isSuccessful() || webView == null) return;
+                String token = task.getResult();
+                getSharedPreferences("nevie_fcm", MODE_PRIVATE)
+                        .edit().putString("fcm_token", token).apply();
+                webView.post(() -> webView.evaluateJavascript(
+                        "window.nevieReceiveFcmToken && window.nevieReceiveFcmToken(" +
+                                org.json.JSONObject.quote(token) + ")", null));
+            });
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null) webView.loadUrl(getNotificationUrl(intent));
     }
 
     @Override
