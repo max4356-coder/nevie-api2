@@ -90,10 +90,11 @@ Deno.serve(async (req) => {
 
     if (route === "upload-url" && req.method === "POST") {
       const body = await req.json();
+      const bucket = body.bucket === "nevie-posters" ? "nevie-posters" : "nevie-videos";
       const original = String(body.fileName || "video").split(/[\\/]/).pop() || "video";
       const safeName = original.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
       const key = crypto.randomUUID() + "-" + safeName;
-      const response = await db("/storage/v1/object/upload/sign/nevie-videos/" + encodeURIComponent(key), {
+      const response = await db("/storage/v1/object/upload/sign/" + bucket + "/" + encodeURIComponent(key), {
         method: "POST",
         body: JSON.stringify({ upsert: false }),
       });
@@ -103,7 +104,7 @@ Deno.serve(async (req) => {
       const signedUrl = String(signedPath).startsWith("http")
         ? signedPath
         : supabaseUrl + "/storage/v1" + (String(signedPath).startsWith("/") ? signedPath : "/" + signedPath);
-      return json({ key, signedUrl, token: result.token || null });
+      return json({ key, bucket, signedUrl, token: result.token || null, publicUrl: bucket === "nevie-posters" ? supabaseUrl + "/storage/v1/object/public/" + bucket + "/" + encodeURIComponent(key) : null });
     }
 
     if (route === "movies" && req.method === "POST") {
