@@ -276,6 +276,7 @@ html[data-theme="light"]{
 <section id="settingsPage" class="hidden" style="position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:50;overflow:auto;background:var(--bg);color:inherit;padding:24px 16px 36px"><div class="settings-inner"><h1 style="margin:0 0 6px;font-size:28px">Настройки</h1><p class="muted" style="margin:0 0 22px">Настрой своё приложение.</p>
 <div class="settings-card"><h2>Аккаунт</h2><div class="settings-avatar-line"><button id="settingsAvatarPick" class="profile-avatar-pick" type="button"><span id="settingsAvatarPreview" class="profile-preview">?</span><span class="avatar-camera">📷</span></button><span class="muted">Нажми на аватарку, чтобы изменить её</span><input id="settingsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
 <label class="field">Имя<input id="settingsName" maxlength="40" placeholder="Твоё имя"></label><label class="field">Юзернейм<input id="settingsUsername" maxlength="20" placeholder="например max_123"></label><label class="field">О себе<textarea id="settingsAbout" maxlength="300" rows="3" placeholder="Расскажи немного о себе..."></textarea></label><p id="settingsAccountStatus" class="settings-status"></p><button id="settingsSaveAccount" type="button">Сохранить изменения</button></div>
+<div class="settings-card"><h2>Уведомления</h2><p class="muted" style="font-size:13px;margin:0 0 12px">Получай сообщения от Nevie, даже когда сайт закрыт.</p><button id="enablePushNotifications" type="button">Включить уведомления</button><p id="pushNotificationsStatus" class="settings-status" aria-live="polite"></p></div>
 <div class="settings-card"><h2>Конфиденциальность</h2><label class="settings-toggle"><span><b>Показывать аватарку</b><small>Если выключить, другие не увидят твоё фото</small></span><input id="privacyAvatar" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать «О себе»</b><small>Скрыть описание в профиле</small></span><input id="privacyAbout" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать юзернейм</b><small>Скрыть @username в профиле</small></span><input id="privacyUsername" type="checkbox" checked></label><div class="field" style="margin-bottom:8px"><b>Кто может найти меня по юзернейму</b><div class="settings-radio"><label><input type="radio" name="usernameDiscovery" value="contacts" checked> Контакты</label><label><input type="radio" name="usernameDiscovery" value="nobody"> Никто</label></div></div><p id="settingsPrivacyStatus" class="settings-status"></p><button id="settingsSavePrivacy" type="button">Сохранить конфиденциальность</button></div>
 <div class="settings-card"><h2>Управление аккаунтом</h2><button id="settingsSwitchAccount" type="button" class="secondary settings-action-btn">Сменить аккаунт</button><button id="settingsDeleteAccount" type="button" class="settings-action-btn settings-danger-btn">Удалить аккаунт</button><p class="muted" style="font-size:12px;margin:9px 0 0">Удаление аккаунта необратимо: профиль и доступ к нему будут удалены.</p></div>
 <div class="settings-card"><h2>Тема оформления</h2><div class="settings-theme-options"><button id="themeLight" type="button" class="secondary">Светлая</button><button id="themeSystem" type="button" class="secondary">Системная</button><button id="themeDark" type="button" class="secondary">Тёмная</button></div></div><p style="margin:26px 0 0;text-align:center;font-size:20px;font-weight:800">Метеора кисик❤️</p></div></section><div id="messengerSubnav" class="messenger-subnav"><button id="chatTabAll" type="button" class="active">Все</button><button id="chatTabContacts" type="button">Контакты</button><button id="chatTabGroups" type="button">Группы</button></div>
@@ -635,6 +636,50 @@ $('settingsSavePrivacy').onclick=async()=>{
   status.textContent='Настройки конфиденциальности сохранены.';
  }catch(e){status.textContent='Не удалось сохранить: '+e.message}finally{btn.disabled=false}
 };
+
+
+function nevieBase64UrlToBytes(value){
+ const normalized=value.replace(/-/g,'+').replace(/_/g,'/');
+ const raw=atob(normalized+'='.repeat((4-normalized.length%4)%4));
+ return Uint8Array.from(raw,ch=>ch.charCodeAt(0));
+}
+async function enableNeviePush(){
+ const button=$('enablePushNotifications'),status=$('pushNotificationsStatus');
+ if(!button||!status)return;
+ if(!authSession?.user){status.textContent='Сначала войди в аккаунт Nevie.';return}
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+  status.textContent='Этот браузер не поддерживает push-уведомления. Открой Nevie в Chrome.';
+  return;
+ }
+ if(!window.isSecureContext){status.textContent='Push-уведомления работают только через HTTPS.';return}
+ button.disabled=true;status.textContent='Подключаем уведомления…';
+ try{
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted')throw Error(permission==='denied'?'Разрешение на уведомления запрещено в настройках браузера.':'Ты не разрешил уведомления.');
+  const client=await ensureSupabaseClient();
+  const registration=await navigator.serviceWorker.register('./sw.js');
+  await navigator.serviceWorker.ready;
+  const keyResponse=await fetch(SUPABASE_URL+'/functions/v1/nevie-push/public-key',{headers:{apikey:SUPABASE_ANON_KEY}});
+  if(!keyResponse.ok)throw Error('Не удалось получить ключ уведомлений.');
+  const keyData=await keyResponse.json();
+  if(!keyData.publicKey)throw Error('Сервер не выдал ключ уведомлений.');
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+   subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nevieBase64UrlToBytes(keyData.publicKey)});
+  }
+  const data=subscription.toJSON();
+  if(!data.endpoint||!data.keys?.p256dh||!data.keys?.auth)throw Error('Браузер вернул неполную подписку.');
+  const {error}=await client.from('chat_push_subscriptions').upsert({
+   user_id:authSession.user.id,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth:data.keys.auth,updated_at:new Date().toISOString()
+  },{onConflict:'endpoint'});
+  if(error)throw error;
+  status.textContent='Уведомления включены. Теперь Nevie сможет присылать сообщения, даже когда сайт закрыт.';
+  button.textContent='Уведомления включены';
+ }catch(error){
+  status.textContent='Не удалось включить уведомления: '+(error?.message||'ошибка');
+ }finally{button.disabled=false}
+}
+$('enablePushNotifications')?.addEventListener('click',enableNeviePush);
 
 initAuth();
 
