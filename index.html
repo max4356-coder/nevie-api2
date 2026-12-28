@@ -530,6 +530,67 @@ async function chatLoadMessages(){
  box.innerHTML='';if(!data?.length){box.innerHTML='<div class="chat-empty">Пока нет сообщений. Напиши первым!</div>';return}
  for(const m of data){const b=chatBuildBubble(m,uid);const meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);if(m.sender_id===uid){const dot=document.createElement('span');dot.className='chat-read-dot'+(m.read_at?' is-read':'');dot.title=m.read_at?'Прочитано':'Не прочитано';meta.append(dot)}b.append(meta);box.append(b)}box.scrollTop=box.scrollHeight;
 }
+async function chatStartVoiceRecording(){
+ if(!chatSelected&&!chatGroupSelected)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Запись голосовых не поддерживается этим устройством или браузером.');return}
+ try{
+  chatRecorderStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(x=>MediaRecorder.isTypeSupported?.(x))||'';
+  chatRecorder=new MediaRecorder(chatRecorderStream,mime?{mimeType:mime}:{});
+  chatRecorderChunks=[];chatRecordingBlob=null;chatRecordingLocked=false;
+  chatRecorder.ondataavailable=e=>{if(e.data?.size)chatRecorderChunks.push(e.data)};
+  chatRecorder.onstop=()=>{chatRecordingBlob=new Blob(chatRecorderChunks,{type:chatRecorder.mimeType||'audio/webm'});chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null;$('chatRecordingLabel').textContent='Голосовое готово к отправке';$('chatVoice').classList.remove('recording')};
+  chatRecorder.start(250);$('chatVoice').classList.add('recording');$('chatRecordingStatus').classList.add('visible');$('chatRecordingLabel').textContent='● Запись… потяни вверх, чтобы закрепить';await chatSetActivity('recording');
+ }catch(e){chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null;alert('Не удалось начать запись. Проверь разрешение на микрофон: '+(e.message||''))}
+}
+function chatStopVoiceRecording(){
+ if(chatRecorder&&chatRecorder.state!=='inactive')chatRecorder.stop();
+ chatRecordPointer=null;
+}
+function chatCancelVoiceRecording(){
+ if(chatRecorder&&chatRecorder.state!=='inactive'){chatRecorder.onstop=()=>{chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null};chatRecorder.stop()}
+ chatRecordingBlob=null;chatRecordingLocked=false;$('chatRecordingStatus').classList.remove('visible');$('chatVoice').classList.remove('recording');chatSetActivity('');
+}
+async function chatSendVoiceRecording(){
+ if(!chatRecordingBlob)return;
+ const btn=$('chatVoiceSend');btn.disabled=true;btn.textContent='Отправляем…';
+ try{
+  const ext=chatRecordingBlob.type.includes('mp4')?'m4a':'webm';
+  const path=authSession.user.id+'/'+crypto.randomUUID()+'-voice.'+ext;
+  const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('chat-media').upload(path,chatRecordingBlob,{cacheControl:'3600',contentType:chatRecordingBlob.type,upsert:false});
+  if(uploadError)throw uploadError;
+  const {data:{publicUrl}}=supabaseClient.storage.from('chat-media').getPublicUrl(uploaded.path);
+  const body='MEDIA:'+JSON.stringify({url:publicUrl,mime:chatRecordingBlob.type||'audio/webm',name:'Голосовое сообщение'});
+  if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;await chatLoadGroupMessages()}
+  else{const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body});if(error)throw error;await chatLoadMessages()}
+  chatRecordingBlob=null;$('chatRecordingStatus').classList.remove('visible');chatRecordingLocked=false;
+ }catch(e){alert('Не удалось отправить голосовое: '+(e.message||e))}
+ finally{btn.disabled=false;btn.textContent='Отправить';$('chatVoice').classList.remove('recording');await chatSetActivity('')}
+}
+const voiceButton=$('chatVoice');
+voiceButton.addEventListener('pointerdown',async e=>{
+ if(voiceButton.disabled||chatRecordingLocked||chatRecordingBlob)return;
+ e.preventDefault();chatRecordPointer=e.pointerId;chatRecordStartY=e.clientY;
+ try{await chatStartVoiceRecording();voiceButton.setPointerCapture?.(e.pointerId)}catch(_){}
+});
+voiceButton.addEventListener('pointermove',e=>{
+ if(chatRecordPointer!==e.pointerId||!chatRecorder||chatRecorder.state==='inactive')return;
+ if(chatRecordStartY-e.clientY>65){chatRecordingLocked=true;$('chatRecordingLabel').textContent='● Запись закреплена — можно отпустить палец';}
+});
+voiceButton.addEventListener('pointerup',e=>{
+ if(chatRecordPointer!==e.pointerId)return;
+ chatRecordPointer=null;if(chatRecorder?.state==='recording'&&!chatRecordingLocked)chatStopVoiceRecording();
+});
+voiceButton.addEventListener('pointercancel',()=>{if(!chatRecordingLocked)chatCancelVoiceRecording()});
+voiceButton.addEventListener('click',()=>{if(chatRecordingLocked&&chatRecorder?.state==='recording')chatStopVoiceRecording()});
+$('chatVoiceCancel').onclick=chatCancelVoiceRecording;
+$('chatVoiceSend').onclick=chatSendVoiceRecording;
+$('chatText').addEventListener('input',()=>{
+ if(!chatSelected&&!chatGroupSelected)return;
+ chatSetActivity($('chatText').value.trim()?'typing':'');
+ clearTimeout(window.nevieTypingTimer);
+ if($('chatText').value.trim())window.nevieTypingTimer=setTimeout(()=>chatSetActivity(''),2200);
+});
 $('chatAttach').onclick=()=>$('chatMediaFile').click();
 $('chatMediaFile').addEventListener('change',async()=>{
  const file=$('chatMediaFile').files[0];if(!file)return;
