@@ -624,9 +624,7 @@ $('chatMediaFile').addEventListener('change',async()=>{
 $('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||(!chatSelected&&!chatGroupSelected)||!authSession)return;const btn=$('chatSend');btn.disabled=true;try{if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadGroupMessages()}else{const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadMessages()}}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
 $('closeMessenger').onclick=async()=>{if(chatSelected||chatGroupSelected)await chatBackToList();else $('messengerModal').classList.add('hidden')};
 $('chatSearch').addEventListener('input',()=>{clearTimeout(chatSearchTimer);chatSearchTimer=setTimeout(()=>chatLoadProfiles($('chatSearch').value.trim()),250)});
-$('chatTabAll').onclick=()=>{chatListMode='contacts';$('chatSearch').placeholder='Поиск контактов...';chatLoadProfiles('')};
-$('chatTabContacts').onclick=()=>{chatListMode='contacts';$('chatSearch').placeholder='Поиск контактов...';chatLoadProfiles('')};
-$('chatTabGroups').onclick=()=>{chatListMode='groups';$('chatSearch').placeholder='';$('chatSearch').value='';chatLoadGroups()};
+
 
 
 function chatOpenAddContact(){
