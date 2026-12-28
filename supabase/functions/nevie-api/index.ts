@@ -36,7 +36,7 @@ async function premiumTokenValid(token: string, secret: string) {
   if (!sig || !nonce || !Number.isFinite(expiry) || expiry <= Date.now()) return false;
   return sig === await signature(secret, "nevie-premium:" + expiryText + ":" + nonce);
 }
-\nasync function isAdmin(req: Request, secret: string) {
+async function isAdmin(req: Request, secret: string) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const [sig, timestamp] = token.split(".");
   const issued = Number(timestamp);
