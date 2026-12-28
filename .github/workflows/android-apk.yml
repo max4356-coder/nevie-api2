@@ -29,6 +29,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Bundle app interface into APK
+        run: |
+          mkdir -p android-app/app/src/main/assets
+          cp index.html android-app/app/src/main/assets/index.html
+
       - name: Build debug APK
         working-directory: android-app
         run: gradle :app:assembleDebug
