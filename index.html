@@ -46,7 +46,7 @@ header #signInBtn:not(.hidden),header #accountBtn:not(.hidden){display:inline-fl
 .chat-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:9px;background:#101010}
 .chat-bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#292929;align-self:flex-start;overflow-wrap:anywhere}
 .chat-bubble.mine{align-self:flex-end;background:#9f1021}
-.chat-time{display:block;color:#ddd9;font-size:10px;margin-top:4px;text-align:right}
+.chat-time{display:block;color:#ddd9;font-size:10px;margin-top:4px;text-align:right}.chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;min-height:10px}.chat-message-meta .chat-time{margin:0}.chat-read-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#fff;display:inline-block}.chat-read-dot.is-read{background:#ef233c}html[data-theme="light"] .chat-read-dot:not(.is-read){background:#111}
 .chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #333}
 .chat-compose input{min-width:0;flex:1}
 .chat-empty{color:#999;text-align:center;margin:auto;padding:20px}
@@ -498,17 +498,19 @@ async function chatSelect(p){
  $('chatText').disabled=false;$('chatSend').disabled=false;$('chatAttach').disabled=false;
  if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}
  await chatLoadMessages();
- chatRealtime=supabaseClient.channel('chat-'+[authSession.user.id,p.id].sort().join('-')).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_messages'},payload=>{const m=payload.new;if((m.sender_id===authSession.user.id&&m.recipient_id===p.id)||(m.sender_id===p.id&&m.recipient_id===authSession.user.id))chatLoadMessages()}).subscribe();
+ chatRealtime=supabaseClient.channel('chat-'+[authSession.user.id,p.id].sort().join('-')).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},payload=>{const m=payload.new||payload.old;if((m.sender_id===authSession.user.id&&m.recipient_id===p.id)||(m.sender_id===p.id&&m.recipient_id===authSession.user.id))chatLoadMessages()}).subscribe();
 }
 function chatShowPublicProfile(p){const av=$('publicProfileAvatar');av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();av.style.backgroundImage='';if(p.avatar_visible!==false&&p.avatar_url){const im=document.createElement('img');im.src=p.avatar_url;im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';im.onerror=()=>{im.remove();av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase()};av.textContent='';av.append(im)}$('publicProfileName').textContent=p.display_name||p.username;$('publicProfileUsername').textContent=p.username_visible===false?'Юзернейм скрыт':'@'+p.username;$('publicProfileAbout').textContent=p.about_visible===false?'Информация скрыта':(p.about_me||'Пользователь пока ничего не рассказал о себе.');$('publicProfileModal').classList.remove('hidden')}
 $('closePublicProfile').onclick=()=>$('publicProfileModal').classList.add('hidden');
 async function chatLoadMessages(){
  if(!chatSelected||!authSession)return;
  const uid=authSession.user.id,pid=chatSelected.id;
- const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+pid+'),and(sender_id.eq.'+pid+',recipient_id.eq.'+uid+')').order('created_at',{ascending:true}).limit(300);
+ const {data:unread,error:readError}=await supabaseClient.from('chat_messages').update({read_at:new Date().toISOString()}).eq('sender_id',pid).eq('recipient_id',uid).is('read_at',null).select('id');
+ if(readError){const box=$('chatMessages');box.innerHTML='<div class="chat-empty">Ошибка отметки прочтения: '+chatEscape(readError.message)+'</div>';return}
+ const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+pid+'),and(sender_id.eq.'+pid+',recipient_id.eq.'+uid+')').order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(error){box.innerHTML='<div class="chat-empty">Ошибка загрузки: '+chatEscape(error.message)+'</div>';return}
  box.innerHTML='';if(!data?.length){box.innerHTML='<div class="chat-empty">Пока нет сообщений. Напиши первым!</div>';return}
- for(const m of data){const b=chatBuildBubble(m,uid);const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});b.append(t);box.append(b)}box.scrollTop=box.scrollHeight;
+ for(const m of data){const b=chatBuildBubble(m,uid);const meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);if(m.sender_id===uid){const dot=document.createElement('span');dot.className='chat-read-dot'+(m.read_at?' is-read':'');dot.title=m.read_at?'Прочитано':'Не прочитано';meta.append(dot)}b.append(meta);box.append(b)}box.scrollTop=box.scrollHeight;
 }
 $('chatAttach').onclick=()=>$('chatMediaFile').click();
 $('chatMediaFile').addEventListener('change',async()=>{
