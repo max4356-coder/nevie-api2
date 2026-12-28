@@ -395,7 +395,7 @@ async function chatStartPresence(){
   const state=channel.presenceState();chatOnlineUsers=new Set(Object.keys(state));chatPresenceStates=Object.fromEntries(Object.entries(state).map(([id,entries])=>[id,entries?.[entries.length-1]||{}]));chatUpdatePeerActivity();
   document.querySelectorAll('.chat-user[data-user-id]').forEach(el=>el.classList.toggle('is-online',chatOnlineUsers.has(el.dataset.userId)));
  });
- channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({user_id:uid,online_at:new Date().toISOString(),activity:'',show_activity:localStorage.getItem('nevie_show_activity')!=='false'})}});
+ channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({user_id:uid,online_at:new Date().toISOString(),activity:'',show_activity:authSession?.user?.user_metadata?.nevie_show_activity!==false})}});
  chatPresenceChannel=channel;
 }
 async function chatStopPresence(){if(chatPresenceChannel&&supabaseClient){const ch=chatPresenceChannel;chatPresenceChannel=null;chatOnlineUsers.clear();chatPresenceStates={};await supabaseClient.removeChannel(ch)}}
@@ -513,7 +513,7 @@ async function chatSelect(p){
    await chatSelect(p);if(chatListMode==='contacts')await chatLoadProfiles($('chatSearch').value.trim());
   }catch(e){alert('Не удалось сохранить контакт: '+e.message)}
  };
- $('chatText').disabled=false;$('chatSend').disabled=false;$('chatAttach').disabled=false;
+ $('chatText').disabled=false;$('chatSend').disabled=false;$('chatAttach').disabled=false;$('chatVoice').disabled=false;
  if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}
  await chatLoadMessages();
  chatRealtime=supabaseClient.channel('chat-'+[authSession.user.id,p.id].sort().join('-')).on('postgres_changes',{event:'*',schema:'public',table:'chat_messages'},payload=>{const m=payload.new||payload.old;if((m.sender_id===authSession.user.id&&m.recipient_id===p.id)||(m.sender_id===p.id&&m.recipient_id===authSession.user.id))chatLoadMessages()}).subscribe();
@@ -569,20 +569,19 @@ async function chatSendVoiceRecording(){
 }
 const voiceButton=$('chatVoice');
 voiceButton.addEventListener('pointerdown',async e=>{
- if(voiceButton.disabled||chatRecordingLocked||chatRecordingBlob)return;
- e.preventDefault();chatRecordPointer=e.pointerId;chatRecordStartY=e.clientY;
+ if(voiceButton.disabled||chatRecordingBlob)return;
+ e.preventDefault();if(chatRecordingLocked&&chatRecorder?.state==='recording'){chatStopVoiceRecording();return}if(chatRecorder?.state==='recording')return;chatRecordPointer=e.pointerId;chatRecordStartY=e.clientY;
  try{await chatStartVoiceRecording();voiceButton.setPointerCapture?.(e.pointerId)}catch(_){}
 });
 voiceButton.addEventListener('pointermove',e=>{
  if(chatRecordPointer!==e.pointerId||!chatRecorder||chatRecorder.state==='inactive')return;
- if(chatRecordStartY-e.clientY>65){chatRecordingLocked=true;$('chatRecordingLabel').textContent='● Запись закреплена — можно отпустить палец';}
+ if(chatRecordStartY-e.clientY>65){chatRecordingLocked=true;$('chatRecordingLabel').textContent='● Запись закреплена — нажми микрофон, чтобы закончить';}
 });
 voiceButton.addEventListener('pointerup',e=>{
  if(chatRecordPointer!==e.pointerId)return;
  chatRecordPointer=null;if(chatRecorder?.state==='recording'&&!chatRecordingLocked)chatStopVoiceRecording();
 });
 voiceButton.addEventListener('pointercancel',()=>{if(!chatRecordingLocked)chatCancelVoiceRecording()});
-voiceButton.addEventListener('click',()=>{if(chatRecordingLocked&&chatRecorder?.state==='recording')chatStopVoiceRecording()});
 $('chatVoiceCancel').onclick=chatCancelVoiceRecording;
 $('chatVoiceSend').onclick=chatSendVoiceRecording;
 $('chatText').addEventListener('input',()=>{
@@ -673,7 +672,7 @@ async function loadSettingsAccount(){
   $('settingsAbout').value=p.about_me||'';
   $('privacyAvatar').checked=p.avatar_visible!==false;
   $('privacyAbout').checked=p.about_visible!==false;
-  $('privacyUsername').checked=p.username_visible!==false;$('privacyActivity').checked=localStorage.getItem('nevie_show_activity')!=='false';
+  $('privacyUsername').checked=p.username_visible!==false;$('privacyActivity').checked=authSession?.user?.user_metadata?.nevie_show_activity!==false;
   const mode=p.username_discoverability==='nobody'?'nobody':'contacts';
   document.querySelectorAll('input[name="usernameDiscovery"]').forEach(x=>x.checked=x.value===mode);
   const av=$('settingsAvatarPreview');av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();av.style.backgroundImage=p.avatar_visible!==false&&p.avatar_url?'url("'+p.avatar_url.replace(/"/g,'%22')+'")':'';av.style.backgroundSize='cover';av.style.backgroundPosition='center';
@@ -708,7 +707,7 @@ $('settingsSavePrivacy').onclick=async()=>{
  try{
   const p=await chatEnsureProfile();
   const mode=document.querySelector('input[name="usernameDiscovery"]:checked')?.value||'contacts';
-  const values={avatar_visible:$('privacyAvatar').checked,about_visible:$('privacyAbout').checked,username_visible:$('privacyUsername').checked,username_discoverability:mode};localStorage.setItem('nevie_show_activity',$('privacyActivity').checked?'true':'false');await chatSetActivity(chatActivity);
+  const values={avatar_visible:$('privacyAvatar').checked,about_visible:$('privacyAbout').checked,username_visible:$('privacyUsername').checked,username_discoverability:mode};const {data:activityUser,error:activityError}=await supabaseClient.auth.updateUser({data:{nevie_show_activity:$('privacyActivity').checked}});if(activityError)throw activityError;authSession={...authSession,user:activityUser.user};await chatSetActivity(chatActivity);
   const {error}=await supabaseClient.from('chat_profiles').update(values).eq('id',authSession.user.id);if(error)throw error;
   status.textContent='Настройки конфиденциальности сохранены.';
  }catch(e){status.textContent='Не удалось сохранить: '+e.message}finally{btn.disabled=false}
