@@ -87,11 +87,38 @@ Deno.serve(async (req) => {
       };
       return json(rows.map((movie: any) => ({
         ...movie,
-        video_url: cleanUrl(movie.video_url) || (movie.video_key
-          ? supabaseUrl + "/storage/v1/object/public/nevie-videos/" + movie.video_key
-          : null),
+        video_url: movie.is_premium ? null : cleanUrl(movie.video_url),
         poster_url: cleanUrl(movie.poster_url),
       })));
+    }
+
+    if (route.startsWith("video/") && req.method === "GET") {
+      const id = route.slice("video/".length);
+      const lookup = await db("/rest/v1/movies?id=eq." + encodeURIComponent(id) + "&select=id,is_premium,video_key,video_url");
+      if (!lookup.ok) return fail("Не удалось получить фильм.", lookup.status);
+      const rows = await lookup.json();
+      if (!rows.length) return fail("Фильм не найден.", 404);
+      const movie = rows[0];
+      if (movie.is_premium === true) {
+        const token = req.headers.get("x-premium-token") || "";
+        if (!sessionSecret || !await premiumTokenValid(token, sessionSecret)) {
+          return fail("Для просмотра нужна подписка Nevie Premium.", 403);
+        }
+      }
+      if (movie.video_key) {
+        const signed = await db("/storage/v1/object/sign/nevie-videos/" + encodeURIComponent(movie.video_key), {
+          method: "POST",
+          body: JSON.stringify({ expiresIn: 3600 }),
+        });
+        const result = await signed.json();
+        if (!signed.ok) return fail(result.message || "Не удалось открыть видео.", signed.status);
+        const signedPath = String(result.signedURL || result.signedUrl || "");
+        const signedUrl = signedPath.startsWith("http") ? signedPath : supabaseUrl + "/storage/v1" + (signedPath.startsWith("/") ? signedPath : "/" + signedPath);
+        return json({ url: signedUrl });
+      }
+      const externalUrl = String(movie.video_url || "").trim();
+      if (!externalUrl) return fail("Для этого фильма не указано видео.", 404);
+      return json({ url: externalUrl });
     }
 
     if (route === "premium/redeem" && req.method === "POST") {
