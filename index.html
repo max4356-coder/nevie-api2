@@ -48,7 +48,7 @@ header #signInBtn:not(.hidden),header #accountBtn:not(.hidden){display:inline-fl
 .chat-bubble.mine{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(145deg,#a879f5 0%,#8050d8 72%,#c2a2ff 100%);color:#fff;box-shadow:0 2px 10px #6d43b755}
 .chat-time{display:block;color:#ddd9;font-size:10px;margin-top:4px;text-align:right}.chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;min-height:10px}.chat-message-meta .chat-time{margin:0}.chat-read-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#fff;display:inline-block}.chat-read-dot.is-read{background:#ef233c}html[data-theme="light"] .chat-read-dot:not(.is-read){background:#111}
 .chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #333}
-.chat-compose input{min-width:0;flex:1}
+.chat-compose input{min-width:0;flex:1}.chat-voice{width:42px;min-width:42px;height:42px;border-radius:50%;border:1px solid #7952bd;background:linear-gradient(145deg,#8c5bdc,#5833a4);color:#fff;font-size:19px;touch-action:none}.chat-voice.recording{background:#d52b48;border-color:#ff8293;box-shadow:0 0 0 5px #d52b4830}.chat-voice:disabled{opacity:.45}.chat-recording-status{display:none;align-items:center;gap:8px;padding:6px 12px;color:#ff8797;font-size:12px}.chat-recording-status.visible{display:flex}.chat-recording-status button{padding:5px 10px;font-size:12px}
 .chat-empty{color:#999;text-align:center;margin:auto;padding:20px}
 @media(max-width:620px){#messengerModal{padding:0}#messengerModal .dialog{height:100dvh;max-height:none;border-radius:0}.chat-layout{display:block}.chat-sidebar{padding:12px}.chat-user{padding:11px;gap:10px;font-size:14px}.chat-avatar{width:38px;height:38px}.chat-user-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-bubble{max-width:94%}.chat-head{padding:12px}}
 
@@ -282,7 +282,7 @@ html[data-theme="light"]{
  <div class="chat-head"><b class="chat-brand">Nevie <span style="color:#e50920">Messenger</span></b><button id="closeMessenger" class="chat-close" type="button" aria-label="Закрыть">×</button></div>
  <div class="chat-layout">
   <aside class="chat-sidebar"><input id="chatSearch" class="chat-search" type="search" placeholder="Поиск пользователей..."><div id="chatUsers"><div class="chat-empty">Загружаем пользователей…</div></div><div class="chat-create-wrap"><button id="chatCreateGroup" class="chat-create-fab" type="button" aria-label="Создать" title="Создать">＋</button><div id="chatCreateMenu" class="chat-create-menu hidden"><button id="chatMenuGroup" type="button">Создать группу</button><button id="chatMenuContact" type="button">Создать контакт</button></div></div></aside>
-  <section class="chat-content"><div id="chatCurrent" class="chat-current">Выбери собеседника</div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Найди пользователя, чтобы начать переписку.</div></div><form id="chatCompose" class="chat-compose"><input id="chatMediaFile" type="file" accept="image/*,video/mp4,video/webm,audio/*" hidden><button id="chatAttach" class="chat-attach" type="button" aria-label="Прикрепить фото, видео или аудио" title="Прикрепить фото, видео или аудио" disabled>＋</button><input id="chatText" maxlength="4000" autocomplete="off" placeholder="Написать сообщение..." disabled><button id="chatSend" class="chat-send" type="submit" aria-label="Отправить сообщение" title="Отправить" disabled>➤</button></form></section>
+  <section class="chat-content"><div id="chatCurrent" class="chat-current">Выбери собеседника</div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Найди пользователя, чтобы начать переписку.</div></div><div id="chatRecordingStatus" class="chat-recording-status"><span id="chatRecordingLabel">● Запись…</span><button id="chatVoiceCancel" type="button" class="secondary">Отмена</button><button id="chatVoiceSend" type="button">Отправить</button></div><form id="chatCompose" class="chat-compose"><input id="chatMediaFile" type="file" accept="image/*,video/mp4,video/webm,audio/*" hidden><button id="chatAttach" class="chat-attach" type="button" aria-label="Прикрепить фото, видео или аудио" title="Прикрепить фото, видео или аудио" disabled>＋</button><input id="chatText" maxlength="4000" autocomplete="off" placeholder="Написать сообщение..." disabled><button id="chatVoice" class="chat-voice" type="button" aria-label="Записать голосовое сообщение" title="Удерживай для записи, потяни вверх чтобы зафиксировать" disabled>🎙</button><button id="chatSend" class="chat-send" type="submit" aria-label="Отправить сообщение" title="Отправить" disabled>➤</button></form></section>
  </div>
 </div></div>
 <div id="chatAddContactModal" class="modal hidden"><div class="dialog chat-contact-dialog"><h3>Добавить контакт</h3><label class="field">Юзернейм пользователя<input id="newContactUsername" type="text" maxlength="32" placeholder="@username" autocomplete="off"></label><label class="field">Имя контакта<input id="newContactName" type="text" maxlength="40" placeholder="Как он будет отображаться"></label><p id="newContactStatus" class="muted" style="font-size:13px"></p><div class="row"><button id="saveNewContact" type="button">Добавить</button><button id="cancelNewContact" type="button" class="secondary">Отмена</button></div></div></div><div id="publicProfileModal" class="modal hidden"><div class="dialog" style="max-width:420px;text-align:center"><div id="publicProfileAvatar" class="profile-preview" style="margin:12px auto"></div><h2 id="publicProfileName"></h2><p id="publicProfileUsername" class="muted"></p><p id="publicProfileAbout" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="closePublicProfile" class="secondary" type="button">Закрыть</button></div></div>
@@ -291,7 +291,7 @@ html[data-theme="light"]{
 <div class="settings-card"><h2>Аккаунт</h2><div class="settings-avatar-line"><button id="settingsAvatarPick" class="profile-avatar-pick" type="button"><span id="settingsAvatarPreview" class="profile-preview">?</span><span class="avatar-camera">📷</span></button><span class="muted">Нажми на аватарку, чтобы изменить её</span><input id="settingsAvatarFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
 <label class="field">Имя<input id="settingsName" maxlength="40" placeholder="Твоё имя"></label><label class="field">Юзернейм<input id="settingsUsername" maxlength="20" placeholder="например max_123"></label><label class="field">О себе<textarea id="settingsAbout" maxlength="300" rows="3" placeholder="Расскажи немного о себе..."></textarea></label><p id="settingsAccountStatus" class="settings-status"></p><button id="settingsSaveAccount" type="button">Сохранить изменения</button></div>
 <div class="settings-card"><h2>Уведомления</h2><p class="muted" style="font-size:13px;margin:0 0 12px">Получай сообщения от Nevie, даже когда сайт закрыт.</p><button id="enablePushNotifications" type="button">Включить уведомления</button><p id="pushNotificationsStatus" class="settings-status" aria-live="polite"></p></div>
-<div class="settings-card"><h2>Конфиденциальность</h2><label class="settings-toggle"><span><b>Показывать аватарку</b><small>Если выключить, другие не увидят твоё фото</small></span><input id="privacyAvatar" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать «О себе»</b><small>Скрыть описание в профиле</small></span><input id="privacyAbout" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать юзернейм</b><small>Скрыть @username в профиле</small></span><input id="privacyUsername" type="checkbox" checked></label><div class="field" style="margin-bottom:8px"><b>Кто может найти меня по юзернейму</b><div class="settings-radio"><label><input type="radio" name="usernameDiscovery" value="contacts" checked> Контакты</label><label><input type="radio" name="usernameDiscovery" value="nobody"> Никто</label></div></div><p id="settingsPrivacyStatus" class="settings-status"></p><button id="settingsSavePrivacy" type="button">Сохранить конфиденциальность</button></div>
+<div class="settings-card"><h2>Конфиденциальность</h2><label class="settings-toggle"><span><b>Показывать аватарку</b><small>Если выключить, другие не увидят твоё фото</small></span><input id="privacyAvatar" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать «О себе»</b><small>Скрыть описание в профиле</small></span><input id="privacyAbout" type="checkbox" checked></label><label class="settings-toggle"><span><b>Показывать юзернейм</b><small>Скрыть @username в профиле</small></span><input id="privacyUsername" type="checkbox" checked></label><div class="field" style="margin-bottom:8px"><b>Кто может найти меня по юзернейму</b><div class="settings-radio"><label><input type="radio" name="usernameDiscovery" value="contacts" checked> Контакты</label><label><input type="radio" name="usernameDiscovery" value="nobody"> Никто</label></div></div><label class="settings-toggle"><span><b>Показывать действия в чате</b><small>Другие увидят «печатает…» и «записывает голосовое…». Можно отключить.</small></span><input id="privacyActivity" type="checkbox" checked></label><p id="settingsPrivacyStatus" class="settings-status"></p><button id="settingsSavePrivacy" type="button">Сохранить конфиденциальность</button></div>
 <div class="settings-card"><h2>Управление аккаунтом</h2><button id="settingsSwitchAccount" type="button" class="secondary settings-action-btn">Сменить аккаунт</button><button id="settingsDeleteAccount" type="button" class="settings-action-btn settings-danger-btn">Удалить аккаунт</button><p class="muted" style="font-size:12px;margin:9px 0 0">Удаление аккаунта необратимо: профиль и доступ к нему будут удалены.</p></div>
 <div class="settings-card"><h2>Тема оформления</h2><div class="settings-theme-options"><button id="themeLight" type="button" class="secondary">Светлая</button><button id="themeSystem" type="button" class="secondary">Системная</button><button id="themeDark" type="button" class="secondary">Тёмная</button></div></div><p style="margin:26px 0 0;text-align:center;font-size:20px;font-weight:800">Метеора кисик❤️</p></div></section><div id="messengerSubnav" class="messenger-subnav"><button id="chatTabAll" type="button" class="active">Все</button><button id="chatTabContacts" type="button">Контакты</button><button id="chatTabGroups" type="button">Группы</button></div>
 <nav id="bottomNav" class="bottom-nav" aria-label="Основная навигация"><button id="navMessages" class="active" type="button"><span class="nav-icon">▤</span><span>Сообщения</span></button><button id="navSettings" type="button"><span class="nav-icon">⚙</span><span>Настройки</span></button></nav>
@@ -384,20 +384,23 @@ $('signInBtn').onclick=()=>{authShowChoice();$('authModal').classList.remove('hi
 async function initAuth(){updateAuthUI();try{await ensureSupabaseClient();const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;authSession=data.session;updateAuthUI();if(authSession){await chatStartPresence();registerNativeFcmToken();await chatOpen()}supabaseClient.auth.onAuthStateChange((event,session)=>{authSession=session;updateAuthUI();if(event==='SIGNED_IN'&&session){chatStartPresence();registerNativeFcmToken();chatOpen()}if(event==='SIGNED_OUT'){chatStopPresence();movies=[];render();}})}catch(e){showAuthError('Не удалось подключить авторизацию: '+e.message);}}
 
 let chatSelected=null,chatProfiles=[],chatRealtime=null,chatSearchTimer=null,chatListMode='all',chatGroupSelected=null,chatContactAliases={};
-let chatPresenceChannel=null,chatOnlineUsers=new Set();
+let chatPresenceChannel=null,chatOnlineUsers=new Set(),chatPresenceStates={},chatActivity='';
+let chatRecorder=null,chatRecorderStream=null,chatRecorderChunks=[],chatRecordingBlob=null,chatRecordingLocked=false,chatRecordStartY=0,chatRecordPointer=null;
 async function chatStartPresence(){
  if(!authSession?.user?.id||!supabaseClient)return;
  if(chatPresenceChannel){await supabaseClient.removeChannel(chatPresenceChannel);chatPresenceChannel=null}
  const uid=authSession.user.id;
  const channel=supabaseClient.channel('nevie-online',{config:{presence:{key:uid}}});
  channel.on('presence',{event:'sync'},()=>{
-  const state=channel.presenceState();chatOnlineUsers=new Set(Object.keys(state));
+  const state=channel.presenceState();chatOnlineUsers=new Set(Object.keys(state));chatPresenceStates=Object.fromEntries(Object.entries(state).map(([id,entries])=>[id,entries?.[entries.length-1]||{}]));chatUpdatePeerActivity();
   document.querySelectorAll('.chat-user[data-user-id]').forEach(el=>el.classList.toggle('is-online',chatOnlineUsers.has(el.dataset.userId)));
  });
- channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({user_id:uid,online_at:new Date().toISOString()})}});
+ channel.subscribe(async status=>{if(status==='SUBSCRIBED'){await channel.track({user_id:uid,online_at:new Date().toISOString(),activity:'',show_activity:localStorage.getItem('nevie_show_activity')!=='false'})}});
  chatPresenceChannel=channel;
 }
-async function chatStopPresence(){if(chatPresenceChannel&&supabaseClient){const ch=chatPresenceChannel;chatPresenceChannel=null;chatOnlineUsers.clear();await supabaseClient.removeChannel(ch)}}
+async function chatStopPresence(){if(chatPresenceChannel&&supabaseClient){const ch=chatPresenceChannel;chatPresenceChannel=null;chatOnlineUsers.clear();chatPresenceStates={};await supabaseClient.removeChannel(ch)}}
+async function chatSetActivity(activity){chatActivity=activity||'';if(!chatPresenceChannel)return;try{await chatPresenceChannel.track({user_id:authSession?.user?.id,online_at:new Date().toISOString(),activity:chatActivity,show_activity:localStorage.getItem('nevie_show_activity')!=='false'})}catch(e){console.warn('Presence update failed',e)}}
+function chatUpdatePeerActivity(){const p=chatSelected;if(!p)return;const state=chatPresenceStates[p.id];let label='';if(state?.show_activity!==false){if(state?.activity==='typing')label='печатает…';else if(state?.activity==='recording')label='записывает голосовое…'}let el=$('chatPeerActivity');if(!el){el=document.createElement('small');el.id='chatPeerActivity';el.className='chat-peer-activity';$('chatCurrent').append(el)}el.textContent=label;el.hidden=!label;}
 function chatEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function chatEnsureProfile(){
  const u=authSession?.user;if(!u)throw Error('Сначала войди в аккаунт Nevie.');
@@ -443,13 +446,13 @@ async function chatBackToList(){
  $('messengerModal').querySelector('.chat-layout').classList.remove('chat-has-selection');
  $('chatCurrent').textContent='Выбери собеседника';
  $('chatMessages').innerHTML='<div class="chat-empty">Выбери человека из списка, чтобы открыть переписку.</div>';
- $('chatText').value='';$('chatText').disabled=true;$('chatSend').disabled=true;$('chatAttach').disabled=true;
+ $('chatText').value='';$('chatText').disabled=true;$('chatSend').disabled=true;$('chatAttach').disabled=true;$('chatVoice').disabled=true;
  await chatLoadProfiles($('chatSearch').value.trim());
  if(chatListMode==='groups')await chatLoadGroups();
 }
 async function chatSelectGroup(g){
  chatGroupSelected=g;chatSelected=null;$('messengerModal').querySelector('.chat-layout').classList.add('chat-has-selection');
- $('chatCurrent').innerHTML='<button type="button" id="chatBackBtn" class="chat-back">← Назад к людям</button><span>Группа: '+chatEscape(g.name)+'</span>';$('chatBackBtn').onclick=chatBackToList;$('chatText').disabled=false;$('chatSend').disabled=false;$('chatAttach').disabled=false;
+ $('chatCurrent').innerHTML='<button type="button" id="chatBackBtn" class="chat-back">← Назад к людям</button><span>Группа: '+chatEscape(g.name)+'</span>';$('chatBackBtn').onclick=chatBackToList;$('chatText').disabled=false;$('chatSend').disabled=false;$('chatAttach').disabled=false;$('chatVoice').disabled=false;$('chatVoice').disabled=false;
  if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}
  await chatLoadGroupMessages();
  chatRealtime=supabaseClient.channel('group-'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},()=>chatLoadGroupMessages()).subscribe();
@@ -494,7 +497,7 @@ async function chatSelect(p){
  const shownContactName=contactRow?.custom_name||p.display_name||p.username;
  const avatarMarkup=p.avatar_visible!==false&&p.avatar_url?'<img src="'+chatEscape(p.avatar_url)+'" alt="" onerror="this.remove();this.parentElement.textContent=\''+chatEscape((shownContactName||p.username||'?').slice(0,1).toUpperCase())+'\'">':chatEscape((shownContactName||p.username||'?').slice(0,1).toUpperCase());
  $('chatCurrent').innerHTML='<button type="button" id="chatBackBtn" class="chat-back" aria-label="Назад" title="Назад">←</button><span class="chat-current-avatar">'+(p.avatar_url?'<img src="'+chatEscape(p.avatar_url)+'" alt="">':avatarMarkup)+'</span><span class="chat-current-name">'+chatEscape(shownContactName)+'</span>';
- $('chatBackBtn').onclick=chatBackToList;
+ $('chatBackBtn').onclick=chatBackToList;chatUpdatePeerActivity();
  $('chatCurrent').querySelector('.chat-current-avatar img')?.addEventListener('error',e=>{e.currentTarget.remove();$('chatCurrent').querySelector('.chat-current-avatar').textContent=(shownContactName||p.username||'?').slice(0,1).toUpperCase()});
  $('chatCurrent').querySelector('.chat-current-avatar').onclick=()=>chatShowPublicProfile(p);
  /* Contact naming and profile access remain available from the person's profile. */
@@ -609,7 +612,7 @@ async function loadSettingsAccount(){
   $('settingsAbout').value=p.about_me||'';
   $('privacyAvatar').checked=p.avatar_visible!==false;
   $('privacyAbout').checked=p.about_visible!==false;
-  $('privacyUsername').checked=p.username_visible!==false;
+  $('privacyUsername').checked=p.username_visible!==false;$('privacyActivity').checked=localStorage.getItem('nevie_show_activity')!=='false';
   const mode=p.username_discoverability==='nobody'?'nobody':'contacts';
   document.querySelectorAll('input[name="usernameDiscovery"]').forEach(x=>x.checked=x.value===mode);
   const av=$('settingsAvatarPreview');av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();av.style.backgroundImage=p.avatar_visible!==false&&p.avatar_url?'url("'+p.avatar_url.replace(/"/g,'%22')+'")':'';av.style.backgroundSize='cover';av.style.backgroundPosition='center';
@@ -644,7 +647,7 @@ $('settingsSavePrivacy').onclick=async()=>{
  try{
   const p=await chatEnsureProfile();
   const mode=document.querySelector('input[name="usernameDiscovery"]:checked')?.value||'contacts';
-  const values={avatar_visible:$('privacyAvatar').checked,about_visible:$('privacyAbout').checked,username_visible:$('privacyUsername').checked,username_discoverability:mode};
+  const values={avatar_visible:$('privacyAvatar').checked,about_visible:$('privacyAbout').checked,username_visible:$('privacyUsername').checked,username_discoverability:mode};localStorage.setItem('nevie_show_activity',$('privacyActivity').checked?'true':'false');await chatSetActivity(chatActivity);
   const {error}=await supabaseClient.from('chat_profiles').update(values).eq('id',authSession.user.id);if(error)throw error;
   status.textContent='Настройки конфиденциальности сохранены.';
  }catch(e){status.textContent='Не удалось сохранить: '+e.message}finally{btn.disabled=false}
