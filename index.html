@@ -457,7 +457,7 @@ async function chatLoadGroupMessages(){
  const {data,error}=await supabaseClient.from('chat_group_messages').select('id,sender_id,body,created_at').eq('group_id',chatGroupSelected.id).order('created_at',{ascending:true}).limit(300);
  const box=$('chatMessages');if(error){box.innerHTML='<div class="chat-empty">Ошибка: '+chatEscape(error.message)+'</div>';return}
  box.innerHTML='';if(!data?.length){box.innerHTML='<div class="chat-empty">Группа создана. Напиши первое сообщение!</div>';return}
- for(const m of data){const b=chatBuildBubble(m,authSession.user.id);const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'});b.append(t);box.append(b)}box.scrollTop=box.scrollHeight;
+ for(const m of data){const b=chatBuildBubble(m,authSession.user.id);const meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);b.append(meta);box.append(b)}box.scrollTop=box.scrollHeight;
 }
 async function chatCreateGroup(){
  const name=prompt('Название группы (до 60 символов):');if(!name?.trim())return;
