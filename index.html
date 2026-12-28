@@ -353,6 +353,9 @@ html[data-theme="light"] #messengerModal .chat-voice.recording{background:linear
 html[data-theme="light"] #messengerModal .chat-layout.chat-has-selection #chatCompose{background:#fff!important;border-color:#ddd!important}
 html[data-theme="light"] #messengerModal .chat-layout.chat-has-selection #chatCompose input#chatText{background:#f2f3f5!important;color:#17191d!important}
 
+
+/* Hide the global app toolbar only while a direct conversation is open. Keep it on contacts, settings and all other screens. */
+body.chat-in-direct > header{display:none!important}
 /* Navigation behavior: tabs remain available on contacts/settings, hidden only inside a DM. */
 body.messenger-open-nav .bottom-nav{display:grid!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:500!important}
 body.messenger-open-nav #messengerModal{position:fixed!important;inset:0 0 calc(76px + env(safe-area-inset-bottom)) 0!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:120!important}
