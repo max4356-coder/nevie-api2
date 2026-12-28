@@ -176,6 +176,89 @@ body.auth-required #chooseLogin,body.auth-required #chooseSignup{display:inline-
 #messengerModal .chat-current-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 #messengerModal .chat-current-name{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
 #messengerModal .chat-current{flex-direction:row!important;align-items:center!important;gap:10px!important}
+
+/* Seasonal glass messenger theme */
+:root{
+ --chat-glass:rgba(255,255,255,.075);
+ --chat-glass-strong:rgba(255,255,255,.12);
+ --chat-glass-border:rgba(255,255,255,.17);
+ --chat-glass-text:#f7f7fa;
+ --chat-glass-muted:rgba(255,255,255,.62);
+ --chat-glass-wall:rgba(9,12,20,.72);
+}
+html[data-theme="light"]{
+ --chat-glass:rgba(20,25,35,.055);
+ --chat-glass-strong:rgba(20,25,35,.09);
+ --chat-glass-border:rgba(20,25,35,.14);
+ --chat-glass-text:#20232b;
+ --chat-glass-muted:rgba(20,25,35,.58);
+ --chat-glass-wall:rgba(245,247,251,.78);
+}
+#messengerModal .chat-current,
+#messengerModal .chat-compose{
+ background:var(--chat-glass-wall)!important;
+ color:var(--chat-glass-text)!important;
+ border-color:var(--chat-glass-border)!important;
+ backdrop-filter:blur(20px) saturate(145%);
+ -webkit-backdrop-filter:blur(20px) saturate(145%);
+}
+#messengerModal .chat-messages{
+ position:relative;
+ isolation:isolate;
+ overflow:auto;
+ background:
+  radial-gradient(ellipse at 12% 8%,rgba(229,9,32,.12),transparent 42%),
+  radial-gradient(ellipse at 88% 82%,rgba(75,150,220,.10),transparent 40%),
+  var(--chat-glass-wall)!important;
+}
+#messengerModal .chat-messages:before{
+ content:"❄     ✦        ❄          ✧       ❄";
+ position:absolute;z-index:-1;pointer-events:none;inset:18px 8px auto;
+ text-align:center;white-space:pre-wrap;word-spacing:12px;
+ color:var(--chat-glass-muted);font-size:19px;letter-spacing:7px;opacity:.38;
+}
+#messengerModal .chat-messages:after{
+ content:"✦  С НОВЫМ ГОДОМ  ✦";
+ position:absolute;z-index:-1;pointer-events:none;
+ left:0;right:0;top:48%;transform:translateY(-50%);
+ text-align:center;color:var(--chat-glass-muted);
+ font-size:clamp(15px,3vw,22px);font-weight:900;letter-spacing:3px;opacity:.13;
+}
+#messengerModal .chat-bubble{
+ position:relative;
+ background:var(--chat-glass-strong)!important;
+ color:var(--chat-glass-text)!important;
+ border:1px solid var(--chat-glass-border);
+ border-radius:17px 17px 17px 6px;
+ box-shadow:0 5px 18px rgba(0,0,0,.07);
+ backdrop-filter:blur(14px) saturate(140%);
+ -webkit-backdrop-filter:blur(14px) saturate(140%);
+}
+#messengerModal .chat-bubble.mine{
+ background:rgba(229,9,32,.76)!important;
+ border-color:rgba(255,255,255,.22);
+ color:#fff!important;
+ border-radius:17px 17px 6px 17px;
+}
+#messengerModal .chat-time{color:var(--chat-glass-muted)!important}
+#messengerModal .chat-compose input#chatText{
+ background:var(--chat-glass)!important;color:var(--chat-glass-text)!important;
+ border:1px solid var(--chat-glass-border)!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#messengerModal .chat-compose input#chatText::placeholder{color:var(--chat-glass-muted)!important}
+#messengerModal .chat-attach,
+#messengerModal .chat-icon-btn,
+#messengerModal .chat-back{
+ background:var(--chat-glass-strong)!important;
+ color:var(--chat-glass-text)!important;
+ border:1px solid var(--chat-glass-border)!important;
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+#messengerModal .chat-current-avatar{border:1px solid var(--chat-glass-border);box-shadow:0 2px 12px rgba(0,0,0,.12)}
+#messengerModal .chat-empty{position:relative;z-index:1;color:var(--chat-glass-muted)}
+#messengerModal .chat-bubble{z-index:1}
+
 </style></head><body><header><div style="display:flex;align-items:center;gap:9px"><div class="logo">NEV<span>IE</span></div></div><div style="display:flex;gap:8px;align-items:center"><button id="accountBtn" class="profile-trigger hidden" type="button" aria-label="Профиль"><span id="profileAvatar" class="profile-avatar">?</span><span id="accountLabel" class="profile-name">Профиль</span></button><button id="signInBtn" class="sign-in-btn" type="button">Войти</button><button id="registerBtn" class="sign-in-btn" type="button">Регистрация</button><button id="premiumBtn" type="button">Nevie Premium</button></div></header><main id="appMain" class="hidden"><section class="hero"><h1>Домашний кинотеатр</h1><p class="muted">Твоя домашняя коллекция фильмов и сериалов.</p></section><div class="toolbar"><input id="search" type="search" placeholder="Поиск фильмов и сериалов..."><button class="secondary" id="reload">Обновить</button></div><h2>Каталог</h2><div id="catalog" class="grid"></div><div id="empty" class="empty">Загружаем каталог...</div><noscript><div class="empty">Для работы каталога включите JavaScript в браузере.</div></noscript><p class="notice">Nevie · Семейный онлайн-кинотеатр · Анонимная статистика посещений без регистрации. <button id="adminBtn" class="secondary" style="padding:4px 8px;font-size:10px;opacity:.35;margin-left:8px" type="button">Администратор</button></p></main>
 <div id="authModal" class="modal hidden"><div class="dialog" style="max-width:430px"><button id="authBack" class="secondary hidden" type="button" style="width:38px;height:38px;padding:0;border-radius:50%;font-size:23px;margin-bottom:12px" aria-label="Назад">←</button><div id="authChoice"><div class="logo" style="margin-bottom:18px">NEV<span>IE</span></div><h2>Добро пожаловать в Nevie</h2><p class="muted">Войди или создай аккаунт, чтобы продолжить.</p><div class="row"><button id="chooseLogin" type="button">Войти</button><button id="chooseSignup" class="secondary" type="button">Зарегистрироваться</button></div></div><div id="authFormFields" class="hidden"><div class="logo" style="margin-bottom:18px">NEV<span>IE</span></div><h2 id="authHeading">Вход в Nevie</h2><p class="muted" id="authHint">Войди в свой аккаунт Nevie.</p><div id="nameField" class="field hidden">Имя<input id="authName" maxlength="40" autocomplete="name" placeholder="Как тебя зовут?"></div><div id="usernameField" class="field hidden">Юзернейм<input id="authUsername" maxlength="20" autocomplete="username" placeholder="например max_123"><small class="muted">Только латинские буквы, цифры и _ .</small></div><label class="field">Email<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required></label><label class="field">Пароль<input id="authPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Минимум 6 символов" required></label><p id="authError" style="color:#ff737f;min-height:20px;font-size:13px"></p><div class="row"><button id="authSubmit" type="button">Войти</button><button id="authSwitch" class="secondary" type="button">Создать аккаунт</button></div><p class="notice">После регистрации может потребоваться подтверждение email.</p></div></div></div><div id="profileModal" class="modal hidden"><div class="dialog" style="max-width:440px"><h2>Мой профиль</h2><div style="display:flex;justify-content:center;margin:18px 0"><button id="profileAvatarPick" class="profile-avatar-pick" type="button" aria-label="Изменить аватарку" title="Нажми, чтобы изменить аватарку"><span id="profilePreview" class="profile-preview">?</span><span class="avatar-camera" aria-hidden="true">📷</span></button><input id="profileFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div><label class="field">Имя<input id="profileName" maxlength="40" placeholder="Твоё имя"></label><label class="field">Юзернейм<input id="profileUsername" maxlength="20" placeholder="например max_123"></label><label class="field" style="display:flex;align-items:center;gap:10px"><input id="profileUsernameVisible" type="checkbox" checked style="width:auto"> Показывать юзернейм в моём профиле</label><label class="field">О себе<textarea id="profileAbout" maxlength="300" rows="3" placeholder="Расскажи немного о себе..."></textarea></label><p class="notice">Изображение автоматически уменьшится и сохранится в аккаунте. Оно будет видно на других устройствах.</p><p id="profileError" style="color:#ff737f;min-height:18px;font-size:13px"></p><div class="row"><button id="saveProfile" type="button">Сохранить</button><button class="secondary" id="closeProfile" type="button">Закрыть</button><button class="secondary" id="profileLogout" type="button">Выйти</button></div></div></div><div id="premiumModal" class="modal hidden"><div class="dialog"><h2>Nevie Premium</h2><p class="muted" id="premiumStatus">Введи одноразовый код Premium на 30 дней.</p><label class="field">Код подписки<input id="premiumCode" placeholder="NEVIE-XXXX-XXXX" autocomplete="off"></label><div class="row"><button id="activatePremium">Активировать</button><button class="secondary" id="closePremium">Закрыть</button></div></div></div><div id="adminModal" class="modal hidden"><div class="dialog"><h2>Панель администратора</h2><div id="loginBox"><label class="field">PIN-код<input id="pin" type="password"></label><div class="row"><button id="login">Войти</button><button class="secondary close">Закрыть</button></div></div><div id="adminBox" class="hidden"><h3>Управление Premium</h3><p class="muted">Управление подпиской Premium на этом устройстве.</p><button class="secondary" id="removeOwnPremium" type="button">Убрать Premium у себя</button><h3>Посетившие устройства</h3><p class="muted">Анонимная статистика браузеров и устройств, заходивших на Nevie.</p><div class="row"><button class="secondary" id="refreshDevices" type="button">Обновить список</button></div><div id="adminDevices" style="display:grid;gap:8px;margin:12px 0 22px"></div><h3>Управление каталогом</h3><div id="adminMovieList" style="display:grid;gap:8px;margin:12px 0 22px"></div><h3 id="formHeading">Добавить фильм или серию</h3><label class="field">Название<input id="title" maxlength="120"></label><label class="field">Описание<textarea id="desc" rows="2"></textarea></label><label class="field">Тип<select id="kind"><option value="movie">Фильм</option><option value="series">Сериал / эпизод</option><option value="part">Часть фильма</option></select></label><label class="field">Название коллекции / сериала<input id="collection" placeholder="Например, Мой сериал"></label><label class="field">Доступ<select id="access"><option value="false">Бесплатный</option><option value="true">Только Premium</option></select></label><label class="field">Возрастное ограничение<select id="age"><option>0+</option><option>6+</option><option>12+</option><option>16+</option><option>18+</option></select></label><label class="field">Сезон (для сериала)<input id="season" type="number" min="0" value="0"></label><label class="field">Номер серии / части<input id="episode" type="number" min="0" value="0"></label><label class="field">Видеофайл<input id="video" type="file" accept="video/*"></label><label class="field">Или ссылка на видео<input id="videoUrl" type="url" placeholder="https://..."></label><label class="field">Постер — выбрать изображение<input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><label class="field">Или ссылка на постер (необязательно)<input id="poster" type="url" placeholder="https://..."></label><p class="notice">Постер: JPG, PNG, WEBP или GIF, до 5 МБ.</p><div class="row"><button id="add">Добавить в каталог</button><button class="secondary hidden" id="cancelEdit">Отмена</button><button class="secondary" id="logout">Выйти</button><button class="secondary close">Закрыть</button></div><p class="notice">Видео хранятся в Supabase Storage. Максимальный размер файла — 50 МБ.</p></div></div></div>
 <div id="watchModal" class="modal hidden"><div class="player"><div class="row" style="justify-content:space-between;margin:0 0 10px"><b>NEVIE</b><button class="secondary" id="closePlayer">Закрыть</button></div><video id="playerVideo" controls playsinline></video><iframe id="vkPlayer" class="hidden" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="Видео ВКонтакте"></iframe><h2 id="watchTitle"></h2><p id="watchDesc" class="muted"></p></div></div>
