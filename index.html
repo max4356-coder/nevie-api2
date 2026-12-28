@@ -159,7 +159,7 @@ function chatEscape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;',
 async function chatEnsureProfile(){
  const u=authSession?.user;if(!u)throw Error('Сначала войди в аккаунт Nevie.');
  const {data:existing,error:readError}=await supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url,about_me').eq('id',u.id).maybeSingle();
- if(readError)throw readError;const requested=String(u.user_metadata?.username||'').toLowerCase();if(existing){if(requested&&requested!==existing.username){const {data:updated,error:updateError}=await supabaseClient.from('chat_profiles').update({username:requested,display_name:u.user_metadata?.display_name||existing.display_name}).eq('id',u.id).select().single();if(updateError)throw updateError;return updated}return existing}
+ if(readError)throw readError;const requested=String(u.user_metadata?.username||'').toLowerCase();if(existing){const sync={display_name:u.user_metadata?.display_name||existing.display_name,about_me:u.user_metadata?.about_me??existing.about_me??''};if(requested)sync.username=requested;if(u.user_metadata?.avatar_url)sync.avatar_url=u.user_metadata.avatar_url;const {data:updated,error:updateError}=await supabaseClient.from('chat_profiles').update(sync).eq('id',u.id).select().single();if(updateError)throw updateError;return updated}
  let base=String(requested||u.user_metadata?.display_name||u.email?.split('@')[0]||'user').toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,18);if(base.length<3)base='user';
  for(let i=0;i<20;i++){const username=i?base.slice(0,18)+i:base;const {data,error}=await supabaseClient.from('chat_profiles').insert({id:u.id,username,display_name:u.user_metadata?.display_name||u.email?.split('@')[0]||'Пользователь'}).select().single();if(!error)return data;if(error.code!=='23505')throw error}
  throw Error('Не удалось создать профиль мессенджера.');
@@ -171,7 +171,7 @@ async function chatOpen(){
 async function chatLoadProfiles(term){
  if(!authSession)return;
  const box=$('chatUsers');box.innerHTML='<div class="chat-empty">Ищем…</div>';
- let q=supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url').neq('id',authSession.user.id).order('display_name').limit(60);
+ let q=supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url,about_me').neq('id',authSession.user.id).order('display_name').limit(60);
  if(term)q=q.or('username.ilike.%'+term.replace(/[%,()]/g,'')+'%,display_name.ilike.%'+term.replace(/[%,()]/g,'')+'%');
  const {data,error}=await q;if(error){box.textContent='Ошибка: '+error.message;return}
  chatProfiles=data||[];box.innerHTML='';
