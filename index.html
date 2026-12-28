@@ -553,7 +553,7 @@ async function chatStartVoiceRecording(){
   chatRecorder.ondataavailable=e=>{if(e.data?.size)chatRecorderChunks.push(e.data)};
   chatRecorder.onstop=()=>{chatRecordingBlob=new Blob(chatRecorderChunks,{type:chatRecorder.mimeType||'audio/webm'});chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null;$('chatRecordingLabel').textContent='Голосовое готово к отправке';$('chatVoice').classList.remove('recording')};
   chatRecorder.start(250);$('chatVoice').classList.add('recording');$('chatRecordingStatus').classList.add('visible');$('chatRecordingLabel').textContent='● Запись… потяни вверх, чтобы закрепить';await chatSetActivity('recording');
- }catch(e){chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null;alert('Не удалось начать запись. Проверь разрешение на микрофон: '+(e.message||''))}
+ }catch(e){chatRecorderStream?.getTracks().forEach(t=>t.stop());chatRecorderStream=null;const reason=e?.name==='NotAllowedError'?'Android/WebView не передал доступ к микрофону. Закрой Nevie полностью и открой снова; если не поможет — нужна новая APK с исправлением разрешения.':(e?.name||'Ошибка')+': '+(e?.message||'неизвестная ошибка');alert('Не удалось начать запись. '+reason)}
 }
 function chatStopVoiceRecording(){
  if(chatRecorder&&chatRecorder.state!=='inactive')chatRecorder.stop();
