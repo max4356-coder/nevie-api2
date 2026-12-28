@@ -542,13 +542,17 @@ async function chatRefreshBlockState(){
  $('chatText').placeholder=chatBlockState?.byPeer?'Вы заблокированы':chatBlockState?.byMe?'Вы заблокировали этого пользователя':'Написать сообщение...';
  if(disabled){$('chatRecordingStatus').classList.remove('visible');if(chatRecorder&&chatRecorder.state!=='inactive'){try{chatRecorder.stop()}catch{}}}
 }
-function chatShowUserMenu(p,anchor){
+async function chatShowUserMenu(p,anchor){
  document.querySelectorAll('.chat-user-menu').forEach(x=>x.remove());
+ let blockRow=null;try{const uid=authSession.user.id;const {data}=await supabaseClient.from('chat_user_blocks').select('blocker_id,blocked_id').or('and(blocker_id.eq.'+uid+',blocked_id.eq.'+p.id+'),and(blocker_id.eq.'+p.id+',blocked_id.eq.'+uid+')');blockRow=(data||[])[0]||null}catch(e){console.warn(e)}
  const menu=document.createElement('div');menu.className='chat-user-menu';
  const action=document.createElement('button');action.type='button';action.textContent='Заблокировать пользователя';
  const unblock=document.createElement('button');unblock.type='button';unblock.textContent='Разблокировать пользователя';
  const remove=document.createElement('button');remove.type='button';remove.textContent='Удалить чат';
- menu.append(action,unblock,remove);document.body.append(menu);
+ if(blockRow?.blocker_id===authSession.user.id){menu.append(unblock)}
+ else if(blockRow?.blocker_id===p.id){action.textContent='Вы заблокированы';action.disabled=true;menu.append(action)}
+ else menu.append(action);
+ menu.append(remove);document.body.append(menu);
  const rect=anchor.getBoundingClientRect();menu.style.position='fixed';menu.style.zIndex='10000';menu.style.top=Math.min(rect.bottom,innerHeight-150)+'px';menu.style.left=Math.max(8,Math.min(rect.right-menu.offsetWidth,innerWidth-menu.offsetWidth-8))+'px';
  const close=()=>menu.remove();
  action.onclick=async()=>{close();if(!confirm('Заблокировать '+(p.display_name||p.username)+'?'))return;const del=confirm('Удалить переписку у обоих участников? Это действие нельзя отменить.');try{const {error}=await supabaseClient.rpc('chat_block_user',{target_user:p.id,delete_chat:del});if(error)throw error;if(chatSelected?.id===p.id){await chatRefreshBlockState();await chatLoadMessages()}await chatLoadProfiles($('chatSearch').value.trim());alert(del?'Пользователь заблокирован. Переписка удалена у обоих.':'Пользователь заблокирован. Переписка сохранена.')}catch(e){alert('Не удалось заблокировать: '+e.message)}};
