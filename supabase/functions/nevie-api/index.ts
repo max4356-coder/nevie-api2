@@ -1,7 +1,7 @@
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info, x-premium-token",
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
 };
@@ -26,7 +26,17 @@ async function makeToken(secret: string) {
   return (await signature(secret, "nevie-admin:" + timestamp)) + "." + timestamp;
 }
 
-async function isAdmin(req: Request, secret: string) {
+async function hashCode(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function premiumTokenValid(token: string, secret: string) {
+  const [sig, expiryText, nonce] = token.split(".");
+  const expiry = Number(expiryText);
+  if (!sig || !nonce || !Number.isFinite(expiry) || expiry <= Date.now()) return false;
+  return sig === await signature(secret, "nevie-premium:" + expiryText + ":" + nonce);
+}
+\nasync function isAdmin(req: Request, secret: string) {
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const [sig, timestamp] = token.split(".");
   const issued = Number(timestamp);
@@ -82,6 +92,33 @@ Deno.serve(async (req) => {
           : null),
         poster_url: cleanUrl(movie.poster_url),
       })));
+    }
+
+    if (route === "premium/redeem" && req.method === "POST") {
+      if (!sessionSecret) return fail("Premium пока не настроен.", 503);
+      const body = await req.json();
+      const code = String(body.code || "").trim().toUpperCase();
+      if (!/^NEVIE-[A-F0-9]{4}-[A-F0-9]{4}$/.test(code)) return fail("Проверь код и попробуй снова.", 400);
+      const codeHash = await hashCode(code);
+      const expiry = Date.now() + 30 * 24 * 60 * 60 * 1000;
+      const redeemedAt = new Date().toISOString();
+      const response = await db("/rest/v1/premium_codes?code_hash=eq." + codeHash + "&redeemed_at=is.null&select=code_hash", {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ redeemed_at: redeemedAt, expires_at: new Date(expiry).toISOString() }),
+      });
+      if (!response.ok) return fail("Не удалось проверить код.", response.status);
+      const rows = await response.json();
+      if (!rows.length) return fail("Код недействителен или уже использован.", 400);
+      const expiryText = String(expiry);
+      const nonce = enc(crypto.getRandomValues(new Uint8Array(12)));
+      const sig = await signature(sessionSecret, "nevie-premium:" + expiryText + ":" + nonce);
+      return json({ ok: true, token: sig + "." + expiryText + "." + nonce, expires_at: new Date(expiry).toISOString() });
+    }
+
+    if (route === "premium/status" && req.method === "GET") {
+      const token = req.headers.get("x-premium-token") || "";
+      return json({ active: !!sessionSecret && await premiumTokenValid(token, sessionSecret) });
     }
 
     if (!sessionSecret || !await isAdmin(req, sessionSecret)) {
