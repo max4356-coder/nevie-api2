@@ -126,6 +126,7 @@ Deno.serve(async (req) => {
         video_key: body.video_key ? String(body.video_key) : null,
         video_url: String(body.video_url || "").trim() || null,
         poster_url: String(body.poster_url || "").trim() || null,
+        is_premium: body.is_premium === true,
       };
       const response = await db("/rest/v1/movies?select=id", {
         method: "POST",
@@ -140,7 +141,7 @@ Deno.serve(async (req) => {
     if (route.startsWith("movies/") && req.method === "PATCH") {
       const id = route.slice("movies/".length);
       const body = await req.json();
-      const allowed = ["title","description","age_rating","kind","collection","season","episode","video_key","video_url","poster_url"];
+      const allowed = ["title","description","age_rating","kind","collection","season","episode","video_key","video_url","poster_url","is_premium"];
       const record: Record<string, unknown> = {};
       for (const key of allowed) if (Object.prototype.hasOwnProperty.call(body, key)) record[key] = body[key];
       if (record.title !== undefined && !String(record.title || "").trim()) return fail("Укажи название.");
