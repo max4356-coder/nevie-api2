@@ -148,7 +148,7 @@ Deno.serve(async (req) => {
       if (record.kind !== undefined && !["movie","part","series"].includes(String(record.kind))) return fail("Неверный тип записи.");
       if (record.title !== undefined) record.title = String(record.title).trim();
       if (record.description !== undefined) record.description = String(record.description || "");
-      if (record.collection !== undefined) record.collection = String(record.collection || "").trim() || null;
+      if (record.collection !== undefined) record.collection = String(record.collection || "").trim();
       for (const key of ["video_url","poster_url","video_key"]) if (record[key] !== undefined) record[key] = String(record[key] || "").trim() || null;
       for (const key of ["season","episode"]) if (record[key] !== undefined) record[key] = Math.max(0, Number(record[key] || 0));
       const response = await db("/rest/v1/movies?id=eq." + encodeURIComponent(id), {
