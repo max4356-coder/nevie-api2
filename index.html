@@ -657,22 +657,40 @@ function nevieBase64UrlToBytes(value){
  return Uint8Array.from(raw,ch=>ch.charCodeAt(0));
 }
 async function registerNativeFcmToken(){
- if(!window.NevieNative?.requestFcmToken||!authSession?.user?.id)return;
- window.nevieReceiveFcmToken=async token=>{
-  try{
-   const client=await ensureSupabaseClient();
-   const {error}=await client.from('chat_fcm_tokens').upsert({
-    user_id:authSession.user.id,token,updated_at:new Date().toISOString()
-   },{onConflict:'token'});
-   if(error)console.warn('Nevie FCM token registration failed:',error.message);
-  }catch(error){console.warn('Nevie FCM token registration failed:',error?.message||error)}
- };
- window.NevieNative.requestFcmToken();
+ if(!window.NevieNative?.requestFcmToken||!authSession?.user?.id)return false;
+ return await new Promise(resolve=>{
+  let finished=false;
+  const finish=value=>{if(finished)return;finished=true;clearTimeout(timer);resolve(value)};
+  const timer=setTimeout(()=>{console.warn('Nevie FCM token request timed out');finish(false)},12000);
+  window.nevieReceiveFcmToken=async token=>{
+   try{
+    if(!token)throw Error('Firebase не вернул токен устройства');
+    const client=await ensureSupabaseClient();
+    const {error}=await client.from('chat_fcm_tokens').upsert({
+     user_id:authSession.user.id,token,updated_at:new Date().toISOString()
+    },{onConflict:'token'});
+    if(error)throw error;
+    finish(true);
+   }catch(error){console.warn('Nevie FCM token registration failed:',error?.message||error);finish(false)}
+  };
+  window.NevieNative.requestFcmToken();
+ });
 }
 async function enableNeviePush(){
  const button=$('enablePushNotifications'),status=$('pushNotificationsStatus');
  if(!button||!status)return;
  if(!authSession?.user){status.textContent='Сначала войди в аккаунт Nevie.';return}
+ if(window.NevieNative?.requestFcmToken){
+  button.disabled=true;status.textContent='Подключаем уведомления приложения…';
+  try{
+   const registered=await registerNativeFcmToken();
+   if(!registered)throw Error('Не удалось зарегистрировать устройство в Firebase. Закрой и снова открой приложение, затем повтори.');
+   status.textContent='Уведомления приложения Nevie включены.';
+   button.textContent='Уведомления включены';
+  }catch(error){status.textContent='Ошибка уведомлений: '+(error?.message||'неизвестная ошибка')}
+  finally{button.disabled=false}
+  return;
+ }
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
   status.textContent='Этот браузер не поддерживает push-уведомления. Открой Nevie в Chrome.';
   return;
