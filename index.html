@@ -51,10 +51,10 @@ header #signInBtn:not(.hidden),header #accountBtn:not(.hidden){display:inline-fl
 .chat-empty{color:#999;text-align:center;margin:auto;padding:20px}
 @media(max-width:620px){#messengerModal{padding:8px}#messengerModal .dialog{height:94dvh;padding:0}.chat-layout{grid-template-columns:112px 1fr}.chat-sidebar{padding:7px}.chat-user{padding:8px 5px;gap:5px;font-size:12px}.chat-avatar{width:30px;height:30px}.chat-user-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chat-bubble{max-width:94%}.chat-head{padding:12px}}
 
-/* Nevie three-tab navigation */
+/* Nevie bottom navigation */
 body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 #appMain{padding-bottom:34px}
-.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:#111f;border-top:1px solid #343434;backdrop-filter:blur(16px)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:100;display:none;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:#111f;border-top:1px solid #343434;backdrop-filter:blur(16px)}
 .bottom-nav.visible{display:grid}
 .bottom-nav button{background:transparent;color:#aaa;border:1px solid transparent;border-radius:12px;padding:9px 5px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;min-height:52px}
 .bottom-nav button .nav-icon{font-size:20px;line-height:1.1}
@@ -77,7 +77,7 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 </div></div>
 <div id="publicProfileModal" class="modal hidden"><div class="dialog" style="max-width:420px;text-align:center"><div id="publicProfileAvatar" class="profile-preview" style="margin:12px auto"></div><h2 id="publicProfileName"></h2><p id="publicProfileUsername" class="muted"></p><p id="publicProfileAbout" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="closePublicProfile" class="secondary" type="button">Закрыть</button></div></div>
 
-<nav id="bottomNav" class="bottom-nav" aria-label="Основная навигация"><button id="navFilms" class="active" type="button"><span class="nav-icon">▣</span><span>Фильмы</span></button><button id="navMessages" type="button"><span class="nav-icon">▤</span><span>Сообщения</span></button><button id="navProfile" type="button"><span class="nav-icon">●</span><span>Профиль</span></button></nav>
+<section id="easterPage" class="hidden" style="position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:50;background:radial-gradient(ellipse at center,#3a101b 0%,#090909 72%);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px"><div style="font-size:clamp(34px,9vw,76px);font-weight:900;letter-spacing:-2px;line-height:1.15;color:#fff;text-shadow:0 0 28px #d21e4b">Метеора кисик 1488❤️</div></section><nav id="bottomNav" class="bottom-nav" aria-label="Основная навигация"><button id="navFilms" class="active" type="button"><span class="nav-icon">▣</span><span>Фильмы</span></button><button id="navMessages" type="button"><span class="nav-icon">▤</span><span>Сообщения</span></button><button id="navProfile" type="button"><span class="nav-icon">●</span><span>Профиль</span></button><button id="navEaster" type="button"><span class="nav-icon">✦</span><span>Пасхалка</span></button></nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://cakgnmqrgfrjpypvawel.supabase.co';const SUPABASE_ANON_KEY='sb_publishable_HtyaNz2-o6vhKLwK5I0qaA_jJfclELv';const API_BASE=SUPABASE_URL+'/functions/v1/nevie-api';let adminToken='';const $=id=>document.getElementById(id);let movies=[];let authSession=null;let authMode='login';let supabaseClient=null;let supabaseLoadPromise=null;async function ensureSupabaseClient(){if(supabaseClient)return supabaseClient;if(supabaseLoadPromise)return supabaseLoadPromise;supabaseLoadPromise=(async()=>{if(!window.supabase?.createClient){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';s.onload=resolve;s.onerror=()=>reject(Error('Не удалось загрузить модуль авторизации. Проверь подключение к интернету и обнови страницу.'));document.head.appendChild(s)})}if(!window.supabase?.createClient)throw Error('Модуль авторизации недоступен.');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.localStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});return supabaseClient})().catch(e=>{supabaseLoadPromise=null;throw e});return supabaseLoadPromise;}let editingId='';let premiumToken=localStorage.getItem('nevie_premium_token')||'';let hasPremium=false;
@@ -197,10 +197,11 @@ async function chatLoadMessages(){
 $('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||!chatSelected||!authSession)return;const btn=$('chatSend');btn.disabled=true;try{const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadMessages()}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
 $('closeMessenger').onclick=async()=>{$('navFilms').click()};
 $('chatSearch').addEventListener('input',()=>{clearTimeout(chatSearchTimer);chatSearchTimer=setTimeout(()=>chatLoadProfiles($('chatSearch').value.trim()),250)});
-function setNavActive(id){['navFilms','navMessages','navProfile'].forEach(x=>$(x).classList.toggle('active',x===id))}
+function setNavActive(id){['navFilms','navMessages','navProfile','navEaster'].forEach(x=>$(x).classList.toggle('active',x===id));$('easterPage').classList.add('hidden')}
 $('navFilms').onclick=async()=>{setNavActive('navFilms');$('messengerModal').classList.add('hidden');$('profileModal').classList.add('hidden');$('appMain').classList.remove('hidden');if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}};
 $('navMessages').onclick=()=>{setNavActive('navMessages');$('appMain').classList.add('hidden');$('profileModal').classList.add('hidden');chatOpen()};
 $('navProfile').onclick=()=>{setNavActive('navProfile');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');$('accountBtn').click()};
+$('navEaster').onclick=async()=>{setNavActive('navEaster');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');$('profileModal').classList.add('hidden');if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}$('easterPage').classList.remove('hidden')};
 
 
 initAuth();
