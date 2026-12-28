@@ -267,7 +267,7 @@ $('chatMediaFile').addEventListener('change',async()=>{
  const file=$('chatMediaFile').files[0];if(!file)return;
  if(!chatSelected&&!chatGroupSelected){alert('Сначала выбери чат.');$('chatMediaFile').value='';return}
  if(file.size>25*1024*1024){alert('Файл должен быть не больше 25 МБ.');$('chatMediaFile').value='';return}
- if(!/^(image\\/(jpeg|png|webp|gif)|video\\/(mp4|webm)|audio\\/(mpeg|mp4|ogg|webm|wav))$/.test(file.type)){alert('Можно отправлять изображения, MP4/WebM-видео и аудио.');$('chatMediaFile').value='';return}
+ if(!/^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm)|audio\/(mpeg|mp4|ogg|webm|wav))$/.test(file.type)){alert('Можно отправлять изображения, MP4/WebM-видео и аудио.');$('chatMediaFile').value='';return}
  const btn=$('chatAttach');btn.disabled=true;btn.textContent='…';
  try{
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-90)||'media';
