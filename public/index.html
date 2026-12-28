@@ -48,20 +48,17 @@ async function watch(m){
  const path=parsed?parsed.pathname:'';
  let embed='';
  if(host==='vk.ru'||host.endsWith('.vk.ru')||host==='vk.com'||host.endsWith('.vk.com')||host==='vkvideo.ru'||host.endsWith('.vkvideo.ru')){
-   embed=url;
-   if(!url.includes('video_ext.php')){
-     const parts=path.split('/').filter(Boolean);
-     let videoPart=parts.find(x=>x.startsWith('video')||x.startsWith('clip'));
-     if(!videoPart&&parsed.searchParams.get('z'))videoPart=(parsed.searchParams.get('z').match(/(?:video|clip)-?\\d+_\\d+/)||[])[0]||'';
-     if(videoPart){
-       const ids=videoPart.replace(/^clip/,'').replace(/^video/,'');
-       const underscore=ids.lastIndexOf('_');
-       if(underscore>0){
-         const oid=ids.slice(0,underscore),vid=ids.slice(underscore+1);
-         const hash=parsed.searchParams.get('hash')||'';
-         embed='https://vk.ru/video_ext.php?oid='+oid+'&id='+vid+(hash?'&hash='+encodeURIComponent(hash):'')+'&hd=2';
-       }
-     }
+   if(url.includes('video_ext.php'))embed=url;
+   else{
+     const fromPath=path.match(/(?:video|clip)-?\\d+_\\d+/);
+     const fromZ=(parsed.searchParams.get('z')||'').match(/(?:video|clip)-?\\d+_\\d+/);
+     const videoPart=(fromPath||fromZ||[])[0]||'';
+     const ids=videoPart.replace(/^(video|clip)/,'');
+     const match=ids.match(/^(-?\\d+)_(\\d+)$/);
+     if(match){
+       const hash=parsed.searchParams.get('hash')||'';
+       embed='https://vk.ru/video_ext.php?oid='+match[1]+'&id='+match[2]+'&hash='+encodeURIComponent(hash);
+     }else embed=url;
    }
  }
  if(host==='rutube.ru'||host.endsWith('.rutube.ru')){
