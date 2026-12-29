@@ -1165,10 +1165,11 @@ html[data-theme="ocean"] .settings-theme-options button,html[data-theme="violet"
 <div id="messengerModal" class="modal hidden"><div class="dialog">
  
  <div class="chat-layout">
-  <aside class="chat-sidebar"><div class="tg-chat-top"><div class="tg-brand">NEVIE</div><button id="tgMenuButton" class="tg-menu-button" type="button" aria-label="Меню">⋮</button></div><div class="tg-quick-title">Быстрый доступ</div><div id="chatQuickContacts" class="tg-quick-contacts"><div class="tg-quick-self"><span>＋</span><small>Мой профиль</small></div></div><label class="tg-search-wrap"><span>⌕</span><input id="chatSearch" class="chat-search" type="search" placeholder="Поиск чатов"></label><div id="chatUsers"><div class="chat-empty">Загружаем пользователей…</div></div><div class="chat-create-wrap"><button id="chatCreateGroup" class="chat-create-fab" type="button" aria-label="Создать" title="Создать">＋</button><div id="chatCreateMenu" class="chat-create-menu hidden"><button id="chatMenuGroup" type="button">Создать группу</button><button id="chatMenuContact" type="button">Создать контакт</button></div></div></aside>
+  <aside class="chat-sidebar"><div class="tg-chat-top"><div class="tg-brand">NEVIE</div><button id="tgMenuButton" class="tg-menu-button" type="button" aria-label="Меню">⋮</button></div><section id="chatStoriesSection" class="nevie-stories-section"><div class="nevie-stories-heading"><b>Истории</b><span>Видны всем</span></div><div id="chatStoriesBar" class="nevie-stories-bar"><button type="button" id="nevieAddStory" class="nevie-story-add"><span>＋</span><small>Моя история</small></button></div><input id="nevieStoryFile" type="file" accept="image/*,video/*" hidden></section><label class="tg-search-wrap"><span>⌕</span><input id="chatSearch" class="chat-search" type="search" placeholder="Поиск чатов"></label><div id="chatUsers"><div class="chat-empty">Загружаем пользователей…</div></div><div class="chat-create-wrap"><button id="chatCreateGroup" class="chat-create-fab" type="button" aria-label="Создать" title="Создать">＋</button><div id="chatCreateMenu" class="chat-create-menu hidden"><button id="chatMenuGroup" type="button">Создать группу</button><button id="chatMenuContact" type="button">Создать контакт</button></div></div></aside>
   <section class="chat-content"><div id="chatCurrent" class="chat-current">Выбери собеседника</div><div id="chatMessages" class="chat-messages"><div class="chat-empty">Найди пользователя, чтобы начать переписку.</div></div><div id="chatRecordingStatus" class="chat-recording-status"><span id="chatRecordingLabel">● Запись…</span><button id="chatVoiceCancel" type="button" class="secondary">Отмена</button><button id="chatVoiceSend" type="button">Отправить</button></div><form id="chatCompose" class="chat-compose"><input id="chatMediaFile" type="file" accept="image/*" hidden><button id="chatAttach" class="chat-attach" type="button" aria-label="Прикрепить фото, видео или аудио" title="Прикрепить фото, видео или аудио" disabled>＋</button><input id="chatText" maxlength="4000" autocomplete="off" placeholder="Написать сообщение..." disabled><button id="chatVoice" class="chat-voice" type="button" aria-label="Записать голосовое сообщение" title="Удерживай для записи, потяни вверх чтобы зафиксировать" disabled><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7"></path></svg></button><button id="chatSend" class="chat-send" type="submit" aria-label="Отправить сообщение" title="Отправить" disabled>➤</button></form></section>
  </div>
 </div></div>
+<div id="nevieStoryComposer" class="modal hidden"><div class="dialog nevie-story-dialog"><div class="nevie-story-dialog-head"><h2>Новая история</h2><button type="button" class="secondary" id="nevieStoryComposerClose">✕</button></div><label class="field">Текст истории<textarea id="nevieStoryCaption" maxlength="500" rows="3" placeholder="Что нового?"></textarea></label><label class="field">Фото или видео<input id="nevieStoryFilePick" type="file" accept="image/*,video/*"></label><p class="muted">История будет видна всем пользователям Nevie и исчезнет через 24 часа.</p><p id="nevieStoryStatus" class="muted"></p><div class="row"><button id="nevieStoryPublish" type="button">Опубликовать</button></div></div></div><div id="nevieStoryViewer" class="modal hidden"><div class="dialog nevie-story-viewer"><div class="nevie-story-dialog-head"><b id="nevieStoryViewerTitle">История</b><button type="button" class="secondary" id="nevieStoryViewerClose">✕</button></div><div id="nevieStoryViewerBody" class="nevie-story-viewer-body"></div><div id="nevieStoryViewerControls" class="row"></div></div></div>
 <div id="chatAddContactModal" class="modal hidden"><div class="dialog chat-contact-dialog"><h3>Добавить контакт</h3><label class="field">Юзернейм пользователя<input id="newContactUsername" type="text" maxlength="32" placeholder="@username" autocomplete="off"></label><label class="field">Имя контакта<input id="newContactName" type="text" maxlength="40" placeholder="Как он будет отображаться"></label><p id="newContactStatus" class="muted" style="font-size:13px"></p><div class="row"><button id="saveNewContact" type="button">Добавить</button><button id="cancelNewContact" type="button" class="secondary">Отмена</button></div></div></div><div id="publicProfileModal" class="modal hidden"><div class="dialog" style="max-width:420px;text-align:center"><div id="publicProfileAvatar" class="profile-preview" style="margin:12px auto"></div><h2 id="publicProfileName"></h2><p id="publicProfileUsername" class="muted"></p><p id="publicProfileAbout" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><button id="closePublicProfile" class="secondary" type="button">Закрыть</button></div></div>
 
 <section id="settingsPage" class="hidden" style="position:fixed;inset:0 0 calc(76px + env(safe-area-inset-bottom));z-index:50;overflow:auto;background:var(--bg);color:inherit;padding:24px 16px 36px"><div class="settings-inner"><h1 style="margin:0 0 6px;font-size:28px">Настройки</h1><p class="muted" style="margin:0 0 22px">Настрой своё приложение.</p>
@@ -1324,13 +1325,13 @@ async function chatOpen(mode='chats'){
  modal.querySelector('.chat-layout').classList.remove('chat-has-selection');
  chatSelected=null;chatGroupSelected=null;chatBlockState=null;chatListMode=mode==='contacts'?'contacts':'chats';modal.classList.toggle('contacts-view',chatListMode==='contacts');modal.classList.toggle('chats-view',chatListMode==='chats');
  if(box)box.innerHTML='<div class="chat-empty">Загружаем сообщения…</div>';
- try{await chatEnsureProfile();await chatLoadProfiles('');renderNevieQuickContacts();let saved='';try{saved=localStorage.getItem('nevie_last_chat_'+authSession.user.id)||''}catch(_){}const peer=chatProfiles.find(x=>x.id===saved);if(peer)await chatSelect(peer)}
+ try{await chatEnsureProfile();await chatLoadProfiles('');await nevieLoadStories();let saved='';try{saved=localStorage.getItem('nevie_last_chat_'+authSession.user.id)||''}catch(_){}const peer=chatProfiles.find(x=>x.id===saved);if(peer)await chatSelect(peer)}
  catch(e){if(box)box.innerHTML='<div class="chat-empty">Не удалось открыть сообщения: '+chatEscape(e.message)+'</div>';else console.error(e)}
 }
 async function chatLoadProfiles(term){
  if(!authSession)return;
  const box=$('chatUsers');box.innerHTML='<div class="chat-empty">Ищем…</div>';
- let q=supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url,about_me,username_visible,avatar_visible,about_visible,username_discoverability,created_at').neq('id',authSession.user.id).order('created_at',{ascending:false}).limit(100);if(chatListMode==='contacts'){const {data:links,error:linkError}=await supabaseClient.from('chat_contacts').select('contact_id,custom_name').eq('owner_id',authSession.user.id);if(linkError){box.textContent='Ошибка контактов: '+linkError.message;return}chatContactAliases=Object.fromEntries((links||[]).map(x=>[x.contact_id,x.custom_name||'']));const ids=(links||[]).map(x=>x.contact_id);if(!ids.length){box.innerHTML='<div class="chat-empty chat-no-contacts"><div>Контактов пока нет</div><button type="button" class="chat-add-first" onclick="chatOpenAddContact()">＋ Добавить контакт</button></div>';return}q=q.in('id',ids)}
+ let q=supabaseClient.from('chat_profiles').select('id,username,display_name,avatar_url,about_me,username_visible,avatar_visible,about_visible,username_discoverability,created_at').neq('id',authSession.user.id).order('created_at',{ascending:false}).limit(100);if(chatListMode==='contacts'||chatListMode==='chats'){const {data:links,error:linkError}=await supabaseClient.from('chat_contacts').select('contact_id,custom_name').eq('owner_id',authSession.user.id);if(linkError){box.textContent='Ошибка контактов: '+linkError.message;return}chatContactAliases=Object.fromEntries((links||[]).map(x=>[x.contact_id,x.custom_name||'']));const ids=(links||[]).map(x=>x.contact_id);if(!ids.length){box.innerHTML='<div class="chat-empty chat-no-contacts"><div>Контактов пока нет</div><button type="button" class="chat-add-first" onclick="chatOpenAddContact()">＋ Добавить контакт</button></div>';return}q=q.in('id',ids)}
  if(term)q=q.or('username.ilike.%'+term.replace(/[%,()]/g,'')+'%,display_name.ilike.%'+term.replace(/[%,()]/g,'')+'%');
  const {data,error}=await q;if(error){box.textContent='Ошибка: '+error.message;return}
  let visibleProfiles=data||[];
@@ -1849,6 +1850,89 @@ async function enableNeviePush(){
 }
 $('enablePushNotifications')?.addEventListener('click',enableNeviePush);
 
+
+// Public 24-hour stories
+let nevieStoriesCache=[];
+function nevieStoryEscape(value){return chatEscape(String(value??''))}
+async function nevieLoadStories(){
+ const bar=$('chatStoriesBar');if(!bar||!authSession?.user?.id)return;
+ bar.innerHTML='<div class="nevie-stories-loading">Загружаем истории…</div>';
+ try{
+  const {data:stories,error}=await supabaseClient.from('chat_stories').select('id,user_id,caption,media_url,media_type,created_at,expires_at').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:true}).limit(150);
+  if(error)throw error;
+  nevieStoriesCache=stories||[];
+  const ids=[...new Set(nevieStoriesCache.map(x=>x.user_id))];
+  let profiles=[];
+  if(ids.length){const {data,error:profileError}=await supabaseClient.from('chat_profiles').select('id,display_name,username,avatar_url,avatar_visible').in('id',ids);if(profileError)throw profileError;profiles=data||[]}
+  const byId=new Map(profiles.map(p=>[p.id,p]));
+  const grouped=new Map();
+  for(const story of nevieStoriesCache){if(!grouped.has(story.user_id))grouped.set(story.user_id,[]);grouped.get(story.user_id).push(story)}
+  bar.innerHTML='';
+  const mine=document.createElement('button');mine.type='button';mine.id='nevieAddStory';mine.className='nevie-story-add';mine.innerHTML='<span class="nevie-story-add-icon">＋</span><small>Моя история</small>';mine.onclick=()=>nevieOpenStoryComposer();bar.append(mine);
+  for(const [uid,items] of grouped){
+   if(uid===authSession.user.id)continue;
+   const p=byId.get(uid)||{};const label=p.display_name||p.username||'Пользователь';
+   const b=document.createElement('button');b.type='button';b.className='nevie-story-item';b.title=label;
+   const ring=document.createElement('span');ring.className='nevie-story-ring';
+   if(p.avatar_visible!==false&&p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';ring.append(img)}else ring.textContent=(label||'?').slice(0,1).toUpperCase();
+   const name=document.createElement('small');name.textContent=label;b.append(ring,name);b.onclick=()=>nevieOpenStoryViewer(uid);bar.append(b);
+  }
+  if(grouped.has(authSession.user.id)){const own=grouped.get(authSession.user.id);mine.classList.add('has-stories');mine.onclick=()=>nevieOpenStoryViewer(authSession.user.id);mine.querySelector('.nevie-story-add-icon').textContent='◉';mine.querySelector('small').textContent='Моя история';}
+  if(!grouped.size){const hint=document.createElement('span');hint.className='nevie-stories-empty';hint.textContent='Пока нет историй — добавь первую';bar.append(hint)}
+ }catch(e){bar.innerHTML='<span class="nevie-stories-error">Не удалось загрузить истории: '+nevieStoryEscape(e.message)+'</span>'}
+}
+function nevieOpenStoryComposer(){
+ const modal=$('nevieStoryComposer');if(!modal)return;
+ $('nevieStoryCaption').value='';$('nevieStoryFile').value='';$('nevieStoryStatus').textContent='';
+ modal.classList.remove('hidden');
+}
+async function neviePublishStory(){
+ const btn=$('nevieStoryPublish'),status=$('nevieStoryStatus'),caption=$('nevieStoryCaption').value.trim(),file=$('nevieStoryFile').files[0];
+ if(!caption&&!file){status.textContent='Добавь фото, видео или текст.';return}
+ btn.disabled=true;status.textContent='Публикуем…';
+ try{
+  let media_url=null,media_type=null;
+  if(file){
+   if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))throw Error('Поддерживаются только фото и видео.');
+   if(file.size>35*1024*1024)throw Error('Файл должен быть меньше 35 МБ.');
+   const ext=(file.name.split('.').pop()|| (file.type.startsWith('image/')?'jpg':'mp4')).replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'bin';
+   const path=authSession.user.id+'/stories/'+crypto.randomUUID()+'.'+ext;
+   const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('chat-media').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   const {data:{publicUrl}}=supabaseClient.storage.from('chat-media').getPublicUrl(uploaded.path);
+   media_url=publicUrl;media_type=file.type.startsWith('video/')?'video':'image';
+  }
+  const {error}=await supabaseClient.from('chat_stories').insert({user_id:authSession.user.id,caption,media_url,media_type});
+  if(error)throw error;
+  $('nevieStoryComposer').classList.add('hidden');await nevieLoadStories();status.textContent='';
+ }catch(e){status.textContent='Не удалось опубликовать: '+e.message}
+ finally{btn.disabled=false}
+}
+function nevieOpenStoryViewer(uid){
+ const items=nevieStoriesCache.filter(x=>x.user_id===uid);if(!items.length)return;
+ const profiles=[...document.querySelectorAll('.nevie-story-item')];
+ const modal=$('nevieStoryViewer'),body=$('nevieStoryViewerBody'),head=$('nevieStoryViewerTitle');
+ const p=window.nevieStoryProfiles?.[uid];
+ head.textContent=uid===authSession.user.id?'Моя история':(p?.display_name||p?.username||'История');
+ let index=0;
+ const render=()=>{
+  const story=items[index];body.innerHTML='';
+  if(story.media_url){if(story.media_type==='video'){const v=document.createElement('video');v.src=story.media_url;v.controls=true;v.autoplay=true;v.playsInline=true;body.append(v)}else{const img=document.createElement('img');img.src=story.media_url;img.alt='История';body.append(img)}}
+  if(story.caption){const cap=document.createElement('p');cap.className='nevie-story-caption';cap.textContent=story.caption;body.append(cap)}
+  const meta=document.createElement('small');meta.className='nevie-story-meta';meta.textContent=new Date(story.created_at).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});body.append(meta);
+  const controls=$('nevieStoryViewerControls');controls.innerHTML='';
+  if(uid===authSession.user.id){const del=document.createElement('button');del.type='button';del.className='secondary';del.textContent='Удалить';del.onclick=async()=>{if(!confirm('Удалить эту историю?'))return;const {error}=await supabaseClient.from('chat_stories').delete().eq('id',story.id);if(error){alert('Не удалось удалить: '+error.message);return}nevieStoriesCache=nevieStoriesCache.filter(x=>x.id!==story.id);if(!nevieStoriesCache.some(x=>x.user_id===uid)){modal.classList.add('hidden');await nevieLoadStories()}else{items.splice(index,1);if(index>=items.length)index=0;render();await nevieLoadStories()}};controls.append(del)}
+  if(items.length>1){const prev=document.createElement('button');prev.className='secondary';prev.textContent='‹';prev.onclick=()=>{index=(index+items.length-1)%items.length;render()};const next=document.createElement('button');next.className='secondary';next.textContent='›';next.onclick=()=>{index=(index+1)%items.length;render()};controls.append(prev,next)}
+ };
+ render();modal.classList.remove('hidden');
+}
+
+$('nevieAddStory')?.addEventListener('click',nevieOpenStoryComposer);
+$('nevieStoryFilePick')?.addEventListener('change',e=>{const target=$('nevieStoryFile');if(target)target.files=e.target.files});
+$('nevieStoryPublish')?.addEventListener('click',neviePublishStory);
+$('nevieStoryComposerClose')?.addEventListener('click',()=>$('nevieStoryComposer').classList.add('hidden'));
+$('nevieStoryViewerClose')?.addEventListener('click',()=>$('nevieStoryViewer').classList.add('hidden'));
+
 initAuth();
 
 $('settingsSwitchAccount').addEventListener('click',async()=>{if(!confirm('Выйти из текущего аккаунта и войти в другой?'))return;try{const client=await ensureSupabaseClient();const {error}=await client.auth.signOut();if(error)throw error;authSession=null;updateAuthUI();$('settingsPage').classList.add('hidden');$('authModal').classList.remove('hidden');authShowChoice();}catch(e){alert('Не удалось сменить аккаунт: '+(e.message||'ошибка'))}});
@@ -1895,4 +1979,52 @@ body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
  #bottomNav.bottom-nav,.bottom-nav{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;padding:6px!important;gap:1px!important}
  #bottomNav.bottom-nav button{font-size:9px!important;min-height:46px!important;height:46px!important}
 }
+</style><style id="nevie-requested-ui-fixes">
+/* Small bottom-right create action */
+#messengerModal .chat-create-wrap{position:fixed!important;right:14px!important;left:auto!important;bottom:calc(94px + env(safe-area-inset-bottom))!important;z-index:340!important;width:38px!important;height:38px!important}
+#messengerModal .chat-create-wrap .chat-create-fab{position:relative!important;inset:auto!important;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;font-size:19px!important;line-height:1!important;box-shadow:0 5px 16px #e5092044!important}
+#messengerModal .chat-create-menu{right:0!important;bottom:46px!important}
+@media(max-width:620px){#messengerModal .chat-create-wrap{right:14px!important;bottom:calc(94px + env(safe-area-inset-bottom))!important}}
+/* Isolated glass navigation: transparent surroundings, no white rectangular slab */
+#bottomNav.bottom-nav,.bottom-nav{
+ position:fixed!important;left:50%!important;right:auto!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
+ transform:translateX(-50%)!important;width:min(370px,calc(100vw - 28px))!important;max-width:calc(100vw - 28px)!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
+ padding:6px 8px!important;margin:0!important;overflow:visible!important;
+ border:1px solid rgba(164,196,226,.18)!important;border-radius:999px!important;
+ background:rgba(17,25,38,.78)!important;-webkit-backdrop-filter:blur(26px) saturate(1.5)!important;backdrop-filter:blur(26px) saturate(1.5)!important;
+ box-shadow:0 12px 32px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.07)!important
+}
+#bottomNav.bottom-nav button,.bottom-nav button{width:100%!important;min-width:0!important;max-width:none!important;height:47px!important;min-height:47px!important;padding:3px 1px!important;margin:0!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:2px!important;overflow:hidden!important;color:#9eb0c4!important}
+#bottomNav.bottom-nav button.active,.bottom-nav button.active{background:rgba(89,157,211,.18)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(124,187,235,.16)!important}
+#bottomNav.bottom-nav button span:last-child{font-size:10px!important;white-space:nowrap!important;overflow:visible!important}
+body{padding-bottom:0!important}
+html[data-theme="light"] #bottomNav.bottom-nav{background:rgba(27,39,55,.88)!important;border-color:rgba(255,255,255,.2)!important}
+html[data-theme="light"] #bottomNav.bottom-nav button{color:#d8e6f4!important}
+html[data-theme="light"] #bottomNav.bottom-nav button.active{color:#fff!important}
+/* Stories strip */
+.nevie-stories-section{padding:10px 12px 13px;margin:0 0 8px;border-bottom:1px solid var(--line, #303846);background:transparent}
+.nevie-stories-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 9px;color:var(--text,#eaf2fc)}
+.nevie-stories-heading b{font-size:15px}.nevie-stories-heading span{font-size:11px;color:var(--muted,#8b9bad)}
+.nevie-stories-bar{display:flex;align-items:flex-start;gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 5px;scrollbar-width:none}
+.nevie-stories-bar::-webkit-scrollbar{display:none}
+.nevie-story-add,.nevie-story-item{flex:0 0 64px;width:64px;min-width:64px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--text,#eaf2fc)!important;display:flex;flex-direction:column;align-items:center;gap:5px}
+.nevie-story-add-icon,.nevie-story-ring{width:56px;height:56px;min-width:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;font-size:25px;font-weight:600;background:linear-gradient(145deg,#17283c,#243e5d);border:2px solid #4a9bd2;box-shadow:0 0 0 3px rgba(74,155,210,.16)}
+.nevie-story-add-icon{background:linear-gradient(145deg,#17283c,#263f59);color:#9edbff}
+.nevie-story-add.has-stories .nevie-story-add-icon{border:2px solid #e34b76}
+.nevie-story-ring{padding:2px;background:linear-gradient(145deg,#ec3974,#f2a64d)}
+.nevie-story-ring img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #101820}
+.nevie-story-item small,.nevie-story-add small{max-width:68px;font-size:10px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nevie-stories-loading,.nevie-stories-empty,.nevie-stories-error{font-size:12px;color:var(--muted,#8b9bad);padding:12px 4px}
+.nevie-story-dialog{width:min(440px,100%);max-height:90dvh;overflow:auto;border-radius:20px!important;background:#111b29!important;border:1px solid #34485f!important}
+.nevie-story-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nevie-story-dialog-head h2{margin:0;font-size:19px}
+.nevie-story-dialog-head button{width:34px;height:34px;padding:0;border-radius:50%;background:#29384a}
+.nevie-story-viewer{width:min(520px,100%);max-height:92dvh;background:#0c1119!important;border:1px solid #33475e!important}
+.nevie-story-viewer-body{position:relative;display:grid;place-items:center;min-height:230px;max-height:70dvh;overflow:auto;margin-top:12px;border-radius:14px;background:#05080d}
+.nevie-story-viewer-body img,.nevie-story-viewer-body video{max-width:100%;max-height:66dvh;object-fit:contain}
+.nevie-story-caption{padding:10px 14px;margin:0;color:white;overflow-wrap:anywhere}
+.nevie-story-meta{padding:6px 12px;color:#9eafc3;font-size:11px}
+#nevieStoryViewerControls{justify-content:flex-end}
+@media(max-width:620px){.nevie-stories-section{padding:8px 8px 11px}.nevie-story-add,.nevie-story-item{flex-basis:60px;width:60px;min-width:60px}.nevie-story-add-icon,.nevie-story-ring{width:52px;height:52px;min-width:52px}}
 </style></body></html>
