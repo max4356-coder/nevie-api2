@@ -1864,20 +1864,19 @@ async function nevieLoadStories(){
   const ids=[...new Set(nevieStoriesCache.map(x=>x.user_id))];
   let profiles=[];
   if(ids.length){const {data,error:profileError}=await supabaseClient.from('chat_profiles').select('id,display_name,username,avatar_url,avatar_visible').in('id',ids);if(profileError)throw profileError;profiles=data||[]}
-  const byId=new Map(profiles.map(p=>[p.id,p]));
+  const byId=new Map(profiles.map(p=>[p.id,p]));window.nevieStoryProfiles=Object.fromEntries(profiles.map(p=>[p.id,p]));
   const grouped=new Map();
   for(const story of nevieStoriesCache){if(!grouped.has(story.user_id))grouped.set(story.user_id,[]);grouped.get(story.user_id).push(story)}
   bar.innerHTML='';
   const mine=document.createElement('button');mine.type='button';mine.id='nevieAddStory';mine.className='nevie-story-add';mine.innerHTML='<span class="nevie-story-add-icon">＋</span><small>Моя история</small>';mine.onclick=()=>nevieOpenStoryComposer();bar.append(mine);
   for(const [uid,items] of grouped){
-   if(uid===authSession.user.id)continue;
-   const p=byId.get(uid)||{};const label=p.display_name||p.username||'Пользователь';
+   const p=byId.get(uid)||{};const label=uid===authSession.user.id?'Моя история':(p.display_name||p.username||'Пользователь');
    const b=document.createElement('button');b.type='button';b.className='nevie-story-item';b.title=label;
    const ring=document.createElement('span');ring.className='nevie-story-ring';
    if(p.avatar_visible!==false&&p.avatar_url){const img=document.createElement('img');img.src=p.avatar_url;img.alt='';ring.append(img)}else ring.textContent=(label||'?').slice(0,1).toUpperCase();
    const name=document.createElement('small');name.textContent=label;b.append(ring,name);b.onclick=()=>nevieOpenStoryViewer(uid);bar.append(b);
   }
-  if(grouped.has(authSession.user.id)){const own=grouped.get(authSession.user.id);mine.classList.add('has-stories');mine.onclick=()=>nevieOpenStoryViewer(authSession.user.id);mine.querySelector('.nevie-story-add-icon').textContent='◉';mine.querySelector('small').textContent='Моя история';}
+  
   if(!grouped.size){const hint=document.createElement('span');hint.className='nevie-stories-empty';hint.textContent='Пока нет историй — добавь первую';bar.append(hint)}
  }catch(e){bar.innerHTML='<span class="nevie-stories-error">Не удалось загрузить истории: '+nevieStoryEscape(e.message)+'</span>'}
 }
