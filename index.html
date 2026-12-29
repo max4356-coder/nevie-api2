@@ -288,6 +288,128 @@ body.messenger-open-nav #messengerModal{bottom:calc(76px + env(safe-area-inset-b
 .chat-message-menu{position:fixed;z-index:10050;display:flex;gap:5px;flex-wrap:wrap;max-width:min(94vw,360px);padding:7px;background:#202027;border:1px solid #625477;border-radius:13px;box-shadow:0 10px 30px #000b}.chat-message-menu button{padding:8px 11px;border-radius:9px;background:#34313d;color:#fff;font-size:12px;white-space:nowrap}.chat-message-menu button.danger{background:#66202d}.chat-bubble{cursor:pointer;touch-action:pan-y}
 
 #nevieForceUpdate{position:fixed;inset:0;z-index:2147483647;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(10,10,14,.98);color:#fff;text-align:center;font-family:inherit}#nevieForceUpdate.visible{display:flex}#nevieForceUpdate .update-card{width:min(100%,390px);padding:28px 22px;border:1px solid #55436f;border-radius:22px;background:#1b1922;box-shadow:0 18px 60px #0009}#nevieForceUpdate h2{font-size:23px;margin:0 0 12px}#nevieForceUpdate p{font-size:14px;line-height:1.55;color:#d0cbd8;margin:0 0 20px}#nevieForceUpdate button{width:100%;border:0;border-radius:13px;padding:14px 16px;margin-top:9px;font-size:15px;font-weight:700;background:linear-gradient(110deg,#8b45d6,#6032ad);color:#fff}#nevieForceUpdate button.secondary{background:#393541}
+
+/* NEVIE 2.0 — PURPLE GLASS visual system */
+:root{
+ --bg:#08050f!important;
+ --panel:rgba(35,19,57,.66)!important;
+ --red:#a855f7!important;
+ --muted:#b9a9d0!important;
+ --line:rgba(190,145,255,.19)!important;
+ color-scheme:dark;
+}
+html,body{background:#08050f!important;color:#f8f3ff!important}
+body{
+ background:
+ radial-gradient(ellipse at 12% 8%,rgba(128,55,210,.25),transparent 38%),
+ radial-gradient(ellipse at 90% 30%,rgba(92,35,155,.20),transparent 34%),
+ linear-gradient(145deg,#08050f 0%,#10091c 48%,#07050c 100%)!important;
+ background-attachment:fixed!important;
+}
+header{
+ background:rgba(13,7,23,.68)!important;
+ border-bottom:1px solid rgba(194,145,255,.15)!important;
+ backdrop-filter:blur(24px) saturate(155%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(155%)!important;
+}
+.logo span{color:#c084fc!important;text-shadow:0 0 22px rgba(168,85,247,.55)}
+button{
+ background:linear-gradient(135deg,rgba(168,85,247,.94),rgba(112,55,190,.91))!important;
+ border:1px solid rgba(222,190,255,.35)!important;
+ box-shadow:0 5px 20px rgba(122,57,190,.22),inset 0 1px 0 rgba(255,255,255,.18)!important;
+ color:#fff!important;
+}
+button.secondary,button.outline{
+ background:rgba(42,27,62,.55)!important;
+ border:1px solid rgba(196,157,245,.25)!important;
+ color:#eee4ff!important;
+}
+button:active{transform:scale(.985)}
+input,textarea,select{
+ background:rgba(20,12,32,.72)!important;
+ color:#fbf8ff!important;
+ border:1px solid rgba(190,145,255,.24)!important;
+ border-radius:13px!important;
+ box-shadow:inset 0 1px 8px rgba(0,0,0,.18)!important;
+}
+input:focus,textarea:focus,select:focus{
+ outline:none!important;border-color:rgba(192,132,252,.8)!important;
+ box-shadow:0 0 0 3px rgba(168,85,247,.13),0 0 18px rgba(168,85,247,.13)!important;
+}
+.movie,.dialog,.player,.settings-card,.settings-hub button,.chat-user,.episode,
+.profile-card,.profile-panel,.settings-inner,.settings-section,.chat-create-menu,
+#messengerModal .dialog,#profileModal .dialog{
+ background:linear-gradient(145deg,rgba(43,25,66,.78),rgba(17,10,28,.78))!important;
+ border:1px solid rgba(194,145,255,.20)!important;
+ box-shadow:0 12px 36px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.055)!important;
+ backdrop-filter:blur(20px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(145%)!important;
+}
+.movie{border-radius:18px!important;overflow:hidden}
+.poster{background:linear-gradient(145deg,#45206b,#151020)!important}
+.modal{background:rgba(4,2,9,.70)!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}
+.chat-head,.chat-current,.chat-compose{
+ background:rgba(18,10,29,.76)!important;
+ border-color:rgba(190,145,255,.16)!important;
+ backdrop-filter:blur(22px)!important;
+ -webkit-backdrop-filter:blur(22px)!important;
+}
+.chat-sidebar{background:rgba(14,8,23,.58)!important}
+.chat-user{background:rgba(48,29,70,.46)!important;border-color:rgba(194,145,255,.12)!important}
+.chat-user.active{background:rgba(130,70,190,.28)!important;border-color:rgba(192,132,252,.55)!important;box-shadow:0 0 18px rgba(168,85,247,.12)!important}
+.chat-avatar{background:linear-gradient(145deg,#7041a0,#28143e)!important}
+.chat-messages{
+ background:
+ radial-gradient(ellipse at 15% 15%,rgba(117,57,173,.14),transparent 38%),
+ radial-gradient(ellipse at 85% 85%,rgba(87,42,139,.13),transparent 40%),
+ rgba(9,5,16,.72)!important;
+}
+.chat-bubble{
+ background:linear-gradient(145deg,rgba(71,52,91,.83),rgba(43,29,60,.88))!important;
+ border:1px solid rgba(212,185,240,.12)!important;
+ box-shadow:0 5px 18px rgba(0,0,0,.16)!important;
+ color:#f7f0ff!important;
+}
+.chat-bubble.mine{
+ background:linear-gradient(135deg,rgba(153,91,220,.94),rgba(99,55,158,.90) 65%,rgba(177,122,235,.88))!important;
+ border:1px solid rgba(224,195,255,.28)!important;
+ box-shadow:0 5px 20px rgba(119,65,184,.24),inset 0 1px 0 rgba(255,255,255,.14)!important;
+}
+.chat-time{color:rgba(245,233,255,.70)!important}
+.chat-voice{background:linear-gradient(145deg,#a855f7,#6635a8)!important;border-color:rgba(222,190,255,.45)!important}
+.chat-attach,.chat-back,.chat-close{
+ background:rgba(66,42,91,.64)!important;border:1px solid rgba(194,145,255,.24)!important;color:#f5eaff!important;
+}
+.chat-send,.chat-create-fab{
+ background:linear-gradient(145deg,#c084fc,#873ed0 62%,#602b9e)!important;
+ border:1px solid rgba(229,204,255,.5)!important;
+ box-shadow:0 5px 22px rgba(153,83,220,.36)!important;
+}
+.bottom-nav,.messenger-subnav{
+ background:rgba(13,7,23,.78)!important;
+ border-color:rgba(190,145,255,.18)!important;
+ backdrop-filter:blur(26px) saturate(160%)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(160%)!important;
+ box-shadow:0 -8px 30px rgba(0,0,0,.24)!important;
+}
+.bottom-nav button{color:#b9a9d0!important}
+.bottom-nav button.active,.messenger-subnav button.active{
+ background:linear-gradient(135deg,rgba(168,85,247,.30),rgba(111,55,175,.22))!important;
+ border-color:rgba(192,132,252,.38)!important;
+ color:#fff!important;
+ box-shadow:0 0 20px rgba(168,85,247,.12),inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+.messenger-subnav button{background:rgba(42,26,60,.58)!important;color:#cbb9df!important;border-color:rgba(190,145,255,.14)!important}
+.profile-avatar,.profile-preview{border-color:rgba(192,132,252,.55)!important;box-shadow:0 0 16px rgba(168,85,247,.18)!important}
+.profile-trigger{background:rgba(44,27,65,.48)!important;border-color:rgba(190,145,255,.25)!important}
+.chat-empty,.empty{color:#b9a9d0!important;border-color:rgba(190,145,255,.25)!important}
+.premium-lock,.premium-label{border-color:rgba(192,132,252,.55)!important}
+a{color:#d8b4fe}
+::selection{background:rgba(168,85,247,.38);color:#fff}
+@media(prefers-reduced-motion:no-preference){
+ button,.movie,.chat-user,.bottom-nav button{transition:background .22s ease,border-color .22s ease,box-shadow .22s ease,transform .16s ease!important}
+}
+
 </style><style>.settings-inner{max-width:680px;margin:0 auto}.settings-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0}.settings-card h2{font-size:19px;margin:0 0 14px}.settings-avatar-line{display:flex;align-items:center;gap:14px;margin:8px 0 16px}.settings-avatar-line .profile-avatar-pick{position:relative;padding:0;background:transparent;border-radius:50%;width:84px;height:84px;flex:none}.settings-avatar-line .profile-preview{display:grid;place-items:center}.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid var(--line)}.settings-toggle span{display:grid;gap:3px}.settings-toggle small{font-size:12px;color:var(--muted)}.settings-toggle input,.settings-radio input{width:auto;accent-color:var(--red);flex:none}.settings-radio{display:flex;gap:20px;flex-wrap:wrap;margin-top:12px}.settings-radio label{display:flex;align-items:center;gap:7px}.settings-status{font-size:13px;color:var(--muted);min-height:18px;margin:10px 0}.settings-card .field input,.settings-card .field textarea{margin-top:6px}.settings-card .settings-theme-options{display:flex;gap:8px;flex-wrap:wrap}.settings-action-btn{width:100%;min-height:44px;margin-top:9px;border-radius:11px}.settings-danger-btn{background:#d71935!important;border:1px solid #f04459!important;color:#fff!important}.settings-danger-btn:active{background:#a90f27!important}</style>
 <style>
 /* Refined Nevie chat controls */
