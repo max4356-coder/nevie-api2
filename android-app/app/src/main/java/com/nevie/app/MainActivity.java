@@ -158,6 +158,24 @@ public class MainActivity extends Activity {
 
     private class NevieBridge {
         @JavascriptInterface
+        public int getVersionCode() {
+            return BuildConfig.VERSION_CODE;
+        }
+
+        @JavascriptInterface
+        public void openUpdateDownload() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW,
+                            Uri.parse("https://github.com/max4356-coder/nevie-api2/releases/latest/download/app-debug.apk"));
+                    startActivity(intent);
+                } catch (ActivityNotFoundException e) {
+                    Toast.makeText(MainActivity.this, "Не удалось открыть загрузку обновления", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void requestFcmToken() {
             if (webView == null || webView.getUrl() == null || !webView.getUrl().startsWith(APP_ORIGIN)) return;
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
