@@ -1425,7 +1425,7 @@ async function chatSelect(p){
  const {data:contactRow}=await supabaseClient.from('chat_contacts').select('contact_id,custom_name').eq('owner_id',authSession.user.id).eq('contact_id',p.id).maybeSingle();
  const shownContactName=contactRow?.custom_name||p.display_name||p.username;
  const avatarMarkup=p.avatar_visible!==false&&p.avatar_url?'<img src="'+chatEscape(p.avatar_url)+'" alt="" onerror="this.remove();this.parentElement.textContent=\''+chatEscape((shownContactName||p.username||'?').slice(0,1).toUpperCase())+'\'">':chatEscape((shownContactName||p.username||'?').slice(0,1).toUpperCase());
- chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';
+ chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';chatRestoreDraft();
  $('chatCurrent').innerHTML='<div class="chat-current-top"><button type="button" id="chatBackBtn" class="chat-back" aria-label="Назад" title="Назад">←</button><span class="chat-current-avatar" role="button" tabindex="0" aria-label="Открыть профиль">'+(p.avatar_visible!==false&&p.avatar_url?'<img src="'+chatEscape(p.avatar_url)+'" alt="">':chatEscape((shownContactName||p.username||'?').slice(0,1).toUpperCase()))+'</span><button type="button" class="chat-current-name chat-profile-open" id="chatOpenPeerProfile" aria-label="Открыть профиль">'+chatEscape(shownContactName)+'</button><button type="button" id="chatSearchMessages" class="chat-more chat-more-head" aria-label="Поиск по переписке" title="Поиск по переписке">⌕</button><button type="button" id="chatConversationMore" class="chat-more chat-more-head" aria-label="Действия с собеседником">⋮</button></div>';
  $('chatBackBtn').onclick=chatBackToList;$('chatSearchMessages').onclick=()=>chatOpenMessageSearch(p);$('chatOpenPeerProfile').onclick=()=>chatShowPublicProfile(p);const peerAvatar=$('chatCurrent').querySelector('.chat-current-avatar');peerAvatar.onclick=()=>chatShowPublicProfile(p);peerAvatar.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();chatShowPublicProfile(p)}};$('chatConversationMore').onclick=e=>{e.stopPropagation();chatShowUserMenu(p,$('chatConversationMore'))};chatUpdatePeerActivity();
  $('chatCurrent').querySelector('.chat-current-avatar img')?.addEventListener('error',e=>{e.currentTarget.remove();$('chatCurrent').querySelector('.chat-current-avatar').textContent=(shownContactName||p.username||'?').slice(0,1).toUpperCase()});
@@ -1595,7 +1595,11 @@ voiceButton.addEventListener('pointerup',e=>{
 voiceButton.addEventListener('pointercancel',()=>{if(!chatRecordingLocked)chatCancelVoiceRecording()});
 $('chatVoiceCancel').onclick=chatCancelVoiceRecording;
 $('chatVoiceSend').onclick=chatSendVoiceRecording;
+function chatDraftKey(){return 'nevie_draft_'+(authSession?.user?.id||'')+'_'+(chatGroupSelected?'group_'+chatGroupSelected.id:chatSelected?.id||'')}
+function chatPersistDraft(){if(!authSession||(!chatSelected&&!chatGroupSelected))return;try{const key=chatDraftKey(),value=$('chatText').value;if(value)localStorage.setItem(key,value);else localStorage.removeItem(key)}catch(_){}}
+function chatRestoreDraft(){if(!authSession||(!chatSelected&&!chatGroupSelected))return;try{$('chatText').value=localStorage.getItem(chatDraftKey())||''}catch(_){$('chatText').value=''}}
 $('chatText').addEventListener('input',()=>{
+ chatPersistDraft();
  if(!chatSelected&&!chatGroupSelected)return;
  chatSetActivity($('chatText').value.trim()?'typing':'');
  clearTimeout(window.nevieTypingTimer);
@@ -1623,7 +1627,8 @@ $('chatMediaFile').addEventListener('change',async()=>{
 function chatCloseMessageMenu(){document.querySelectorAll('.chat-message-menu').forEach(x=>x.remove())}
 async function chatMessageAction(action,m){
  chatCloseMessageMenu();const uid=authSession?.user?.id;if(!uid||!m?.id)return;
- if(action==='reply'){chatReplyTarget={id:m.id,body:m.body||''};$('chatText').placeholder='Ответ на: '+String(m.body||'вложение').replace(/^MEDIA:.*/,'[вложение]').slice(0,55);$('chatText').focus();return}
+ if(action==='copy'){const value=String(m.body||'').replace(chatEditedMark,'');try{await navigator.clipboard.writeText(value);const hint=document.createElement('div');hint.className='nevie-copy-toast';hint.textContent='Сообщение скопировано';document.body.append(hint);setTimeout(()=>hint.remove(),1500)}catch(e){alert('Не удалось скопировать: '+e.message)}return}
+  if(action==='reply'){chatReplyTarget={id:m.id,body:m.body||''};$('chatText').placeholder='Ответ на: '+String(m.body||'вложение').replace(/^MEDIA:.*/,'[вложение]').slice(0,55);$('chatText').focus();return}
  if(action==='edit'){if(m.sender_id!==uid)return;if(String(m.body||'').startsWith('MEDIA:')){alert('Вложения нельзя редактировать.');return}const next=prompt('Изменить сообщение:',String(m.body||'').replace(chatEditedMark,''));if(next===null||!next.trim())return;const {error}=await supabaseClient.from('chat_messages').update({body:chatEditedMark+next.trim()}).eq('id',m.id).eq('sender_id',uid);if(error){alert('Не удалось изменить сообщение: '+error.message);return}await chatLoadMessages();return}
  if(action==='hide'){const key='nevie_hidden_messages_'+uid;let ids=[];try{ids=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}if(!ids.includes(String(m.id)))ids.push(String(m.id));localStorage.setItem(key,JSON.stringify(ids));await chatLoadMessages();return}
  if(action==='deleteAll'){if(!confirm('Удалить это сообщение у всех участников?'))return;const {error}=await supabaseClient.from('chat_messages').delete().eq('id',m.id).eq('sender_id',uid);if(error){alert('Не удалось удалить у всех: '+error.message);return}await chatLoadMessages()}
@@ -1631,7 +1636,7 @@ async function chatMessageAction(action,m){
 function chatShowMessageMenu(b){
  chatCloseMessageMenu();const id=b.dataset.messageId;if(!id)return;const mine=b.dataset.messageMine==='1';const m={id,sender_id:mine?authSession.user.id:chatSelected?.id,body:b.dataset.messageBody||''};const menu=document.createElement('div');menu.className='chat-message-menu';
  const add=(label,action,danger=false)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=label;if(danger)btn.classList.add('danger');btn.onclick=()=>chatMessageAction(action,m).catch(e=>alert(e.message));menu.append(btn)};
- add('Ответить','reply');if(mine){add('Редактировать','edit');add('Удалить у себя','hide');add('Удалить у всех','deleteAll',true)}else add('Удалить у себя','hide',true);
+ add('Копировать','copy');add('Ответить','reply');if(mine){add('Редактировать','edit');add('Удалить у себя','hide');add('Удалить у всех','deleteAll',true)}else add('Удалить у себя','hide',true);
  document.body.append(menu);const r=b.getBoundingClientRect();menu.style.top=Math.max(8,Math.min(r.top-58,innerHeight-menu.offsetHeight-8))+'px';menu.style.left=Math.max(8,Math.min(r.left,innerWidth-menu.offsetWidth-8))+'px';
 }
 $('chatMessages').addEventListener('click',e=>{if(e.target.closest('audio,video,button,a'))return;const b=e.target.closest('.chat-bubble');if(b)chatShowMessageMenu(b);else chatCloseMessageMenu()});
@@ -1643,7 +1648,7 @@ async function chatRestoreLastConversation(){if(!authSession?.user?.id||$('messe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>chatRestoreLastConversation().catch(console.warn),180)});
 window.addEventListener('pageshow',()=>setTimeout(()=>chatRestoreLastConversation().catch(console.warn),180));
 
-$('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||(!chatSelected&&!chatGroupSelected)||!authSession||chatBlockState?.blocked)return;const btn=$('chatSend');btn.disabled=true;try{if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadGroupMessages()}else{const reply=chatReplyTarget;const finalBody=reply?('↪ Ответ на: '+String(reply.body||'вложение').replace(chatEditedMark,'').replace(/^MEDIA:.*/, '[вложение]').slice(0,180)+'\n'+body):body;const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body:finalBody});if(error)throw error;$('chatText').value='';chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';await chatLoadMessages()}}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
+$('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||(!chatSelected&&!chatGroupSelected)||!authSession||chatBlockState?.blocked)return;const btn=$('chatSend');btn.disabled=true;try{if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;$('chatText').value='';chatPersistDraft();await chatLoadGroupMessages()}else{const reply=chatReplyTarget;const finalBody=reply?('↪ Ответ на: '+String(reply.body||'вложение').replace(chatEditedMark,'').replace(/^MEDIA:.*/, '[вложение]').slice(0,180)+'\n'+body):body;const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body:finalBody});if(error)throw error;$('chatText').value='';chatPersistDraft();chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';await chatLoadMessages()}}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
 const closeMessengerButton=$('closeMessenger');if(closeMessengerButton)closeMessengerButton.onclick=async()=>{if(chatSelected||chatGroupSelected)await chatBackToList();else $('messengerModal').classList.add('hidden')};
 $('chatSearch').addEventListener('input',()=>{clearTimeout(chatSearchTimer);chatSearchTimer=setTimeout(()=>chatLoadProfiles($('chatSearch').value.trim()),250)});
 
@@ -2091,4 +2096,8 @@ html[data-theme="light"] #bottomNav.bottom-nav button.active{color:#fff!importan
 @media(max-width:620px){#messengerModal .chat-avatar,#messengerModal .chat-current-avatar,.nevie-story-ring{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;max-width:46px!important;max-height:46px!important;flex-basis:46px!important}#messengerModal .chat-avatar img,#messengerModal .chat-current-avatar img{width:100%!important;height:100%!important}}
 @media(prefers-reduced-motion:reduce){.modal:not(.hidden)>.dialog,.chat-user-row,.chat-bubble,.settings-hub>button{animation:none!important}.chat-user,.chat-more,.chat-current-name,.bottom-nav button{transition:none!important}}
 </style>
-</body></html>
+<style id="nevie-copy-draft-polish">
+.nevie-copy-toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20000;padding:10px 16px;border:1px solid #496b89;border-radius:999px;background:#17283a;color:#e8f4ff;font-size:13px;font-weight:700;box-shadow:0 8px 26px #0008;animation:neviePanelIn .18s ease-out both}
+.chat-message-menu button{min-height:42px}
+#chatText{font-size:16px!important}
+</style></body></html>
