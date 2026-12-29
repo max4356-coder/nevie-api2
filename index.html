@@ -1932,7 +1932,8 @@ async function neviePublishStory(){
   let media_url=null,media_type=null;
   if(file){
    if(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))throw Error('Поддерживаются только фото и видео.');
-   if(file.size>24*1024*1024)throw Error('Файл должен быть меньше 24 МБ.');\n   const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];if(!allowed.includes(file.type))throw Error('Формат не поддерживается. Используй JPG, PNG, WEBP, GIF, MP4 или WEBM.');
+   if(file.size>24*1024*1024)throw Error('Файл должен быть меньше 24 МБ.');
+   const allowed=['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];if(!allowed.includes(file.type))throw Error('Формат не поддерживается. Используй JPG, PNG, WEBP, GIF, MP4 или WEBM.');
    const ext=(file.name.split('.').pop()|| (file.type.startsWith('image/')?'jpg':'mp4')).replace(/[^a-zA-Z0-9]/g,'').slice(0,8)||'bin';
    const path=authSession.user.id+'/stories/'+crypto.randomUUID()+'.'+ext;
    const {data:uploaded,error:uploadError}=await supabaseClient.storage.from('chat-media').upload(path,file,{cacheControl:'3600',contentType:file.type,upsert:false});
@@ -2041,7 +2042,8 @@ html[data-theme="light"] #bottomNav.bottom-nav{background:rgba(27,39,55,.88)!imp
 html[data-theme="light"] #bottomNav.bottom-nav button{color:#d8e6f4!important}
 html[data-theme="light"] #bottomNav.bottom-nav button.active{color:#fff!important}
 /* Stories strip */
-.contacts-view #chatStoriesSection{display:none!important}\n.nevie-stories-section{padding:10px 12px 13px;margin:0 0 8px;border-bottom:1px solid var(--line, #303846);background:transparent}
+.contacts-view #chatStoriesSection{display:none!important}
+.nevie-stories-section{padding:10px 12px 13px;margin:0 0 8px;border-bottom:1px solid var(--line, #303846);background:transparent}
 .nevie-stories-heading{display:flex;align-items:center;justify-content:space-between;margin:0 2px 9px;color:var(--text,#eaf2fc)}
 .nevie-stories-heading b{font-size:15px}.nevie-stories-heading span{font-size:11px;color:var(--muted,#8b9bad)}
 .nevie-stories-bar{display:flex;align-items:flex-start;gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px 1px 5px;scrollbar-width:none}
