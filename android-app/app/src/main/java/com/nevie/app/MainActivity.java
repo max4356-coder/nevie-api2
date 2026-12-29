@@ -159,7 +159,14 @@ public class MainActivity extends Activity {
     private class NevieBridge {
         @JavascriptInterface
         public int getVersionCode() {
-            return BuildConfig.VERSION_CODE;
+            try {
+                if (Build.VERSION.SDK_INT >= 28) {
+                    return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+                }
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            } catch (PackageManager.NameNotFoundException e) {
+                return 0;
+            }
         }
 
         @JavascriptInterface
