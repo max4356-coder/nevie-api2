@@ -1040,14 +1040,20 @@ $('chatMenuContact').onclick=chatOpenAddContact;
 $('saveNewContact').onclick=chatSaveNewContact;
 $('cancelNewContact').onclick=()=>$('chatAddContactModal').classList.add('hidden');
 
+let nevieSettingsOpen=false;
+let nevieSettingsSubpage='';
 function initSettingsNavigation(){
  const root=$('settingsPage'),inner=root?.querySelector('.settings-inner');
  if(!inner||inner.dataset.navigationReady==='1')return;
- const cards=[...inner.querySelectorAll(':scope > .settings-card')];if(cards.length<5)return;
+ const cards=[...inner.querySelectorAll(':scope > .settings-card')];
+ if(cards.length<5)return;
  inner.dataset.navigationReady='1';
- const heading=inner.querySelector(':scope > h1'),description=inner.querySelector(':scope > p');
+ const description=inner.querySelector(':scope > p');
  const hub=document.createElement('div');hub.className='settings-hub';hub.id='settingsHub';
- const pages=document.createElement('div');pages.id='settingsSubpages';
+ const head=document.createElement('div');head.className='settings-subpage-head';head.id='settingsSubpageHead';head.style.display='none';
+ const back=document.createElement('button');back.type='button';back.textContent='‹';back.setAttribute('aria-label','Назад к настройкам');
+ back.onclick=()=>{if(history.state?.nevie==='settings-page')history.back();else showSettingsHub()};
+ const title=document.createElement('h1');title.id='settingsSubpageTitle';head.append(back,title);
  const configs=[
   {id:'account',title:'Аккаунт',icon:'👤',desc:'Аватар, имя, юзернейм и описание',card:0},
   {id:'notifications',title:'Уведомления',icon:'🔔',desc:'Уведомления о новых сообщениях',card:1},
@@ -1056,34 +1062,51 @@ function initSettingsNavigation(){
   {id:'appearance',title:'Оформление',icon:'🎨',desc:'Цветовые темы приложения',card:4}
  ];
  configs.forEach(cfg=>{
-  const page=document.createElement('section');page.className='settings-subpage';page.id='settingsSubpage-'+cfg.id;
-  const head=document.createElement('div');head.className='settings-subpage-head';
-  const back=document.createElement('button');back.type='button';back.textContent='‹';back.setAttribute('aria-label','Назад к настройкам');back.onclick=showSettingsHub;
-  const title=document.createElement('h1');title.textContent=cfg.title;head.append(back,title);page.append(head,cards[cfg.card]);pages.append(page);
+  cards[cfg.card].dataset.settingsSection=cfg.id;
+  cards[cfg.card].style.display='none';
   const item=document.createElement('button');item.type='button';
   item.innerHTML='<span><i class="settings-hub-icon">'+cfg.icon+'</i><span style="display:block"><b>'+cfg.title+'</b><small style="display:block;margin-top:4px;font-size:12px;font-weight:400;opacity:.7">'+cfg.desc+'</small></span></span><b aria-hidden="true">›</b>';
-  item.onclick=()=>showSettingsSubpage(cfg.id);hub.append(item);
+  item.onclick=()=>{if(history.state?.nevie==='settings-hub')history.pushState({nevie:'settings-page',page:cfg.id},'','#settings/'+cfg.id);else history.replaceState({nevie:'settings-page',page:cfg.id},'','#settings/'+cfg.id);showSettingsSubpage(cfg.id)};
+  hub.append(item);
  });
- cards.forEach(card=>card.remove());
- const footer=inner.querySelector(':scope > p:last-child');if(footer)footer.remove();
+ inner.insertBefore(hub,cards[0]);
+ inner.insertBefore(head,hub);
  if(description)description.textContent='Выбери нужный раздел.';
- inner.append(hub,pages);
 }
 function showSettingsHub(){
- const hub=$('settingsHub');if(hub)hub.style.display='grid';
- document.querySelectorAll('#settingsSubpages .settings-subpage').forEach(p=>p.classList.remove('active'));
+ const hub=$('settingsHub'),head=$('settingsSubpageHead');
+ if(hub)hub.style.display='grid';
+ if(head)head.style.display='none';
+ document.querySelectorAll('#settingsPage .settings-card').forEach(card=>card.style.display='none');
+ nevieSettingsSubpage='';
  const d=$('settingsPage')?.querySelector('.settings-inner > p');if(d)d.style.display='';
 }
 function showSettingsSubpage(id){
- const hub=$('settingsHub');if(hub)hub.style.display='none';
- document.querySelectorAll('#settingsSubpages .settings-subpage').forEach(p=>p.classList.toggle('active',p.id==='settingsSubpage-'+id));
+ const hub=$('settingsHub'),head=$('settingsSubpageHead');
+ if(hub)hub.style.display='none';
+ if(head)head.style.display='flex';
+ const title=$('settingsSubpageTitle');
+ const names={account:'Аккаунт',notifications:'Уведомления',privacy:'Конфиденциальность',management:'Управление аккаунтом',appearance:'Оформление'};
+ if(title)title.textContent=names[id]||'Настройки';
+ document.querySelectorAll('#settingsPage .settings-card').forEach(card=>card.style.display=card.dataset.settingsSection===id?'block':'none');
+ nevieSettingsSubpage=id;
  const d=$('settingsPage')?.querySelector('.settings-inner > p');if(d)d.style.display='none';
 }
+window.addEventListener('popstate',()=>{
+ if(nevieSettingsSubpage){showSettingsHub();return}
+ if(nevieSettingsOpen){
+  nevieSettingsOpen=false;
+  $('settingsPage')?.classList.add('hidden');
+  $('messengerModal')?.classList.remove('hidden');
+  ['navMessages','navSettings'].forEach(id=>$(id)?.classList.toggle('active',id==='navMessages'));
+  document.body.classList.add('messenger-open-nav');
+ }
+});
 initSettingsNavigation();
 function setNavActive(id){['navMessages','navSettings'].forEach(x=>$(x).classList.toggle('active',x===id));$('settingsPage').classList.add('hidden');document.body.classList.toggle('messenger-open-nav',id==='navMessages')}
 $('navMessages').onclick=()=>{setNavActive('navMessages');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('profileModal').classList.add('hidden');$('messengerModal').classList.remove('hidden');chatOpen()};
 
-$('navSettings').onclick=async()=>{setNavActive('navSettings');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');$('profileModal').classList.add('hidden');if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}$('settingsPage').classList.remove('hidden');await loadSettingsAccount()};
+$('navSettings').onclick=async()=>{setNavActive('navSettings');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');$('profileModal').classList.add('hidden');if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}showSettingsHub();$('settingsPage').classList.remove('hidden');nevieSettingsOpen=true;history.pushState({nevie:'settings-hub'},'','#settings');await loadSettingsAccount()};
 
 
 async function loadSettingsAccount(){
