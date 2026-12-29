@@ -46,7 +46,7 @@ header #signInBtn:not(.hidden),header #accountBtn:not(.hidden){display:inline-fl
 .chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;gap:9px;background:linear-gradient(to bottom,#101010 0%,#15131b 78%,#24202c 100%)}
 .chat-bubble{max-width:82%;padding:10px 13px;border-radius:16px 16px 16px 5px;background:linear-gradient(160deg,#55545d 0%,#41414a 72%,#777780 100%);color:#fff;align-self:flex-start;overflow-wrap:anywhere;box-shadow:0 2px 8px #0003}
 .chat-bubble.mine{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(145deg,#a879f5 0%,#8050d8 72%,#c2a2ff 100%);color:#fff;box-shadow:0 2px 10px #6d43b755}
-.chat-time{display:block;color:#ddd9;font-size:10px;margin-top:4px;text-align:right}.chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;min-height:10px}.chat-message-meta .chat-time{margin:0}.chat-read-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#fff;display:inline-block}.chat-read-dot.is-read{background:#ef233c}html[data-theme="light"] .chat-read-dot:not(.is-read){background:#111}
+.chat-time{display:block;color:#ddd9;font-size:10px;margin-top:4px;text-align:right}.chat-reply-quote{display:block;background:#ffffff20;border-left:3px solid #aaa;border-radius:6px;padding:5px 8px;margin:0 0 7px;color:#ddd;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chat-edited-mark{float:right;color:#ffffff9c;font-size:9px;margin:3px 4px 0 8px}.chat-message-meta{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px;min-height:10px}.chat-message-meta .chat-time{margin:0}.chat-read-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#fff;display:inline-block}.chat-read-dot.is-read{background:#ef233c}html[data-theme="light"] .chat-read-dot:not(.is-read){background:#111}
 .chat-compose{display:flex;gap:8px;padding:12px;border-top:1px solid #333}
 .chat-compose input{min-width:0;flex:1}.chat-voice{width:42px;min-width:42px;height:42px;border-radius:50%;border:1px solid #7952bd;background:linear-gradient(145deg,#8c5bdc,#5833a4);color:#fff;font-size:19px;touch-action:none}.chat-voice.recording{background:#d52b48;border-color:#ff8293;box-shadow:0 0 0 5px #d52b4830}.chat-voice:disabled{opacity:.45}.chat-recording-status{display:none;align-items:center;gap:8px;padding:6px 12px;color:#ff8797;font-size:12px}.chat-recording-status.visible{display:flex}.chat-recording-status button{padding:5px 10px;font-size:12px}
 .chat-empty{color:#999;text-align:center;margin:auto;padding:20px}
@@ -631,7 +631,7 @@ async function enforceMandatoryUpdate(){
 }
 async function initAuth(){if(!(await enforceMandatoryUpdate()))return;updateAuthUI();try{await ensureSupabaseClient();const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;authSession=data.session;updateAuthUI();if(authSession){await chatStartPresence();registerNativeFcmToken();await chatOpen()}supabaseClient.auth.onAuthStateChange((event,session)=>{authSession=session;updateAuthUI();if(event==='SIGNED_IN'&&session){chatStartPresence();registerNativeFcmToken();chatOpen()}if(event==='SIGNED_OUT'){chatStopPresence();movies=[];render();}})}catch(e){showAuthError('Не удалось подключить авторизацию: '+e.message);}}
 
-let chatBlockState=null;let chatReplyTarget=null;let chatSelected=null,chatProfiles=[],chatRealtime=null,chatSearchTimer=null,chatListMode='contacts',chatGroupSelected=null,chatContactAliases={};
+let chatBlockState=null;let chatReplyTarget=null;let chatSelected=null,chatProfiles=[],chatRealtime=null,chatSearchTimer=null,chatListMode='contacts',chatGroupSelected=null,chatContactAliases={};let chatHistoryOldest=null,chatHistoryHasMore=false,chatHistoryLoading=false,chatHistoryOwner='';const chatEditedMark='\u2063[NEVIE_EDITED]\u2063';
 let chatPresenceChannel=null,chatOnlineUsers=new Set(),chatPresenceStates={},chatActivity='';
 let chatRecorder=null,chatRecorderStream=null,chatRecorderChunks=[],chatRecordingBlob=null,chatRecordingLocked=false,chatRecordStartY=0,chatRecordPointer=null;
 async function chatStartPresence(){
@@ -724,16 +724,20 @@ async function chatSelectGroup(g){
  chatRealtime=supabaseClient.channel('group-'+g.id).on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_group_messages',filter:'group_id=eq.'+g.id},()=>chatLoadGroupMessages()).subscribe();
 }
 function chatBuildBubble(m,uid){
- const b=document.createElement('div');b.className='chat-bubble'+(m.sender_id===uid?' mine':'');b.dataset.messageId=m.id||'';b.dataset.messageBody=String(m.body||'');b.dataset.messageMine=m.sender_id===uid?'1':'0';
- if(String(m.body||'').startsWith('MEDIA:')){
-  try{const media=JSON.parse(String(m.body).slice(6));let el;
+ const raw=String(m.body||''),edited=raw.includes(chatEditedMark),clean=raw.replace(chatEditedMark,'');
+ const b=document.createElement('div');b.className='chat-bubble'+(m.sender_id===uid?' mine':'');b.dataset.messageId=m.id||'';b.dataset.messageBody=clean;b.dataset.messageMine=m.sender_id===uid?'1':'0';
+ const reply=clean.match(/^↪ Ответ на: ([\\s\\S]*?)\\n([\\s\\S]*)$/);let body=reply?reply[2]:clean;
+ if(reply){const quote=document.createElement('div');quote.className='chat-reply-quote';quote.textContent=reply[1];b.append(quote)}
+ if(body.startsWith('MEDIA:')){
+  try{const media=JSON.parse(body.slice(6));let el;
    if(media.mime.startsWith('image/')){el=document.createElement('img');el.alt=media.name||'Изображение';el.loading='lazy'}
    else if(media.mime.startsWith('video/')){el=document.createElement('video');el.controls=true;el.playsInline=true}
    else{el=document.createElement('audio');el.controls=true}
    el.src=media.url;el.className='chat-media';b.append(el);
    if(media.name){const nm=document.createElement('span');nm.className='chat-media-name';nm.textContent=media.name;b.append(nm)}
-  }catch{b.textContent='Не удалось открыть вложение.'}
- }else{b.textContent=m.body}
+  }catch{const err=document.createElement('span');err.textContent='Не удалось открыть вложение.';b.append(err)}
+ }else{const content=document.createElement('span');content.textContent=body;b.append(content)}
+ if(edited){const mark=document.createElement('span');mark.className='chat-edited-mark';mark.textContent='ред.';b.append(mark)}
  return b;
 }
 async function chatLoadGroupMessages(){
@@ -819,15 +823,31 @@ function chatShowPublicProfile(p){const av=$('publicProfileAvatar');av.textConte
 $('closePublicProfile').onclick=()=>$('publicProfileModal').classList.add('hidden');
 async function chatLoadMessages(){
  if(!chatSelected||!authSession)return;
- const uid=authSession.user.id,pid=chatSelected.id;
+ const uid=authSession.user.id,pid=chatSelected.id,owner=uid+':'+pid;
+ chatHistoryOwner=owner;chatHistoryLoading=false;chatHistoryHasMore=true;chatHistoryOldest=null;
  const {data:unread,error:readError}=await supabaseClient.from('chat_messages').update({read_at:new Date().toISOString()}).eq('sender_id',pid).eq('recipient_id',uid).is('read_at',null).select('id');
  if(readError){const box=$('chatMessages');box.innerHTML='<div class="chat-empty">Ошибка отметки прочтения: '+chatEscape(readError.message)+'</div>';return}
- const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+pid+'),and(sender_id.eq.'+pid+',recipient_id.eq.'+uid+')').order('created_at',{ascending:true}).limit(300);
+ const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+pid+'),and(sender_id.eq.'+pid+',recipient_id.eq.'+uid+')').order('created_at',{ascending:false}).limit(40);
  const box=$('chatMessages');if(error){box.innerHTML='<div class="chat-empty">Ошибка загрузки: '+chatEscape(error.message)+'</div>';return}
- box.innerHTML='';if(!data?.length){box.innerHTML='<div class="chat-empty">Пока нет сообщений. Напиши первым!</div>';return}
+ box.innerHTML='';if(!data?.length){chatHistoryHasMore=false;box.innerHTML='<div class="chat-empty">Пока нет сообщений. Напиши первым!</div>';return}
+ const rows=data.slice().reverse();chatHistoryOldest=rows[0]?.created_at||null;chatHistoryHasMore=data.length===40;
  const hiddenIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem('nevie_hidden_messages_'+uid)||'[]'))}catch(_){return new Set()}})();
- for(const m of data){if(hiddenIds.has(String(m.id)))continue;const b=chatBuildBubble(m,uid);const meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);if(m.sender_id===uid){const dot=document.createElement('span');dot.className='chat-read-dot'+(m.read_at?' is-read':'');dot.title=m.read_at?'Прочитано':'Не прочитано';meta.append(dot)}b.append(meta);box.append(b)}box.scrollTop=box.scrollHeight;
+ for(const m of rows){if(hiddenIds.has(String(m.id)))continue;const b=chatBuildBubble(m,uid);const meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);if(m.sender_id===uid){const dot=document.createElement('span');dot.className='chat-read-dot'+(m.read_at?' is-read':'');dot.title=m.read_at?'Прочитано':'Не прочитано';meta.append(dot)}b.append(meta);box.append(b)}box.scrollTop=box.scrollHeight;
 }
+async function chatLoadOlderMessages(){
+ const owner=authSession?.user?.id+':'+chatSelected?.id;
+ if(!chatSelected||!authSession||chatHistoryLoading||!chatHistoryHasMore||!chatHistoryOldest||owner!==chatHistoryOwner)return;
+ chatHistoryLoading=true;const box=$('chatMessages'),oldHeight=box.scrollHeight,oldTop=box.scrollTop;
+ try{
+  const uid=authSession.user.id,pid=chatSelected.id;
+  const {data,error}=await supabaseClient.from('chat_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+pid+'),and(sender_id.eq.'+pid+',recipient_id.eq.'+uid+')').lt('created_at',chatHistoryOldest).order('created_at',{ascending:false}).limit(40);
+  if(error)throw error;if(!data?.length){chatHistoryHasMore=false;return}
+  const rows=data.slice().reverse(),hiddenIds=(()=>{try{return new Set(JSON.parse(localStorage.getItem('nevie_hidden_messages_'+uid)||'[]'))}catch(_){return new Set()}})();
+  const frag=document.createDocumentFragment();for(const m of rows){if(hiddenIds.has(String(m.id)))continue;const b=chatBuildBubble(m,uid),meta=document.createElement('div');meta.className='chat-message-meta';const t=document.createElement('span');t.className='chat-time';t.textContent=new Date(m.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});meta.append(t);if(m.sender_id===uid){const dot=document.createElement('span');dot.className='chat-read-dot'+(m.read_at?' is-read':'');dot.title=m.read_at?'Прочитано':'Не прочитано';meta.append(dot)}b.append(meta);frag.append(b)}
+  box.insertBefore(frag,box.firstChild);chatHistoryOldest=rows[0]?.created_at||chatHistoryOldest;chatHistoryHasMore=data.length===40;box.scrollTop=box.scrollHeight-oldHeight+oldTop;
+ }catch(e){console.warn('Не удалось загрузить старые сообщения:',e)}finally{chatHistoryLoading=false}
+}
+$('chatMessages').addEventListener('scroll',()=>{if($('chatMessages').scrollTop<70)chatLoadOlderMessages()},{passive:true});
 async function chatStartVoiceRecording(){
  if(!chatSelected&&!chatGroupSelected)return;
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){alert('Запись голосовых не поддерживается этим устройством или браузером.');return}
@@ -911,7 +931,7 @@ function chatCloseMessageMenu(){document.querySelectorAll('.chat-message-menu').
 async function chatMessageAction(action,m){
  chatCloseMessageMenu();const uid=authSession?.user?.id;if(!uid||!m?.id)return;
  if(action==='reply'){chatReplyTarget={id:m.id,body:m.body||''};$('chatText').placeholder='Ответ на: '+String(m.body||'вложение').replace(/^MEDIA:.*/,'[вложение]').slice(0,55);$('chatText').focus();return}
- if(action==='edit'){if(m.sender_id!==uid)return;if(String(m.body||'').startsWith('MEDIA:')){alert('Вложения нельзя редактировать.');return}const next=prompt('Изменить сообщение:',m.body||'');if(next===null||!next.trim())return;const {error}=await supabaseClient.from('chat_messages').update({body:next.trim()}).eq('id',m.id).eq('sender_id',uid);if(error){alert('Не удалось изменить сообщение: '+error.message);return}await chatLoadMessages();return}
+ if(action==='edit'){if(m.sender_id!==uid)return;if(String(m.body||'').startsWith('MEDIA:')){alert('Вложения нельзя редактировать.');return}const next=prompt('Изменить сообщение:',String(m.body||'').replace(chatEditedMark,''));if(next===null||!next.trim())return;const {error}=await supabaseClient.from('chat_messages').update({body:chatEditedMark+next.trim()}).eq('id',m.id).eq('sender_id',uid);if(error){alert('Не удалось изменить сообщение: '+error.message);return}await chatLoadMessages();return}
  if(action==='hide'){const key='nevie_hidden_messages_'+uid;let ids=[];try{ids=JSON.parse(localStorage.getItem(key)||'[]')}catch(_){}if(!ids.includes(String(m.id)))ids.push(String(m.id));localStorage.setItem(key,JSON.stringify(ids));await chatLoadMessages();return}
  if(action==='deleteAll'){if(!confirm('Удалить это сообщение у всех участников?'))return;const {error}=await supabaseClient.from('chat_messages').delete().eq('id',m.id).eq('sender_id',uid);if(error){alert('Не удалось удалить у всех: '+error.message);return}await chatLoadMessages()}
 }
@@ -930,7 +950,7 @@ async function chatRestoreLastConversation(){if(!authSession?.user?.id||$('messe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>chatRestoreLastConversation().catch(console.warn),180)});
 window.addEventListener('pageshow',()=>setTimeout(()=>chatRestoreLastConversation().catch(console.warn),180));
 
-$('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||(!chatSelected&&!chatGroupSelected)||!authSession||chatBlockState?.blocked)return;const btn=$('chatSend');btn.disabled=true;try{if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadGroupMessages()}else{const reply=chatReplyTarget;const finalBody=reply?('↪ Ответ на: '+String(reply.body||'').replace(/^MEDIA:.*/, '[вложение]').slice(0,180)+'\n'+body):body;const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body:finalBody});if(error)throw error;$('chatText').value='';chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';await chatLoadMessages()}}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
+$('chatCompose').addEventListener('submit',async e=>{e.preventDefault();const body=$('chatText').value.trim();if(!body||(!chatSelected&&!chatGroupSelected)||!authSession||chatBlockState?.blocked)return;const btn=$('chatSend');btn.disabled=true;try{if(chatGroupSelected){const {error}=await supabaseClient.from('chat_group_messages').insert({group_id:chatGroupSelected.id,body});if(error)throw error;$('chatText').value='';await chatLoadGroupMessages()}else{const reply=chatReplyTarget;const finalBody=reply?('↪ Ответ на: '+String(reply.body||'вложение').replace(chatEditedMark,'').replace(/^MEDIA:.*/, '[вложение]').slice(0,180)+'\n'+body):body;const {error}=await supabaseClient.from('chat_messages').insert({recipient_id:chatSelected.id,body:finalBody});if(error)throw error;$('chatText').value='';chatReplyTarget=null;$('chatText').placeholder='Написать сообщение...';await chatLoadMessages()}}catch(err){alert('Не удалось отправить сообщение: '+err.message)}finally{btn.disabled=false}});
 $('closeMessenger').onclick=async()=>{if(chatSelected||chatGroupSelected)await chatBackToList();else $('messengerModal').classList.add('hidden')};
 $('chatSearch').addEventListener('input',()=>{clearTimeout(chatSearchTimer);chatSearchTimer=setTimeout(()=>chatLoadProfiles($('chatSearch').value.trim()),250)});
 
