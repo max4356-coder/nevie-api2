@@ -1315,14 +1315,14 @@ async function chatEnsureProfile(){
  throw Error('Не удалось создать профиль мессенджера.');
 }
 function renderNevieQuickContacts(){const box=$('chatQuickContacts');if(!box)return;box.innerHTML='';const self=document.createElement('button');self.type='button';self.className='tg-quick-self';self.innerHTML='<span class="tg-quick-avatar">＋</span><small>Мой профиль</small>';self.onclick=()=>$('navProfile').click();box.append(self);for(const p of chatProfiles.slice(0,12)){const b=document.createElement('button');b.type='button';b.className='tg-quick-item';const av=document.createElement('span');av.className='tg-quick-avatar';av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();if(p.avatar_visible!==false&&p.avatar_url){const im=document.createElement('img');im.src=p.avatar_url;im.alt='';av.textContent='';av.append(im)}const nm=document.createElement('small');nm.textContent=p.display_name||p.username||'Контакт';b.append(av,nm);b.onclick=()=>chatSelect(p);box.append(b)}}
-async function chatOpen(){
+async function chatOpen(mode='chats'){
  document.body.classList.remove('chat-in-direct');
  if(!authSession){$('authModal').classList.remove('hidden');return}
  const modal=$('messengerModal'),box=$('chatUsers');
  $('settingsPage').classList.add('hidden');
  modal.classList.remove('hidden');
  modal.querySelector('.chat-layout').classList.remove('chat-has-selection');
- chatSelected=null;chatGroupSelected=null;chatBlockState=null;chatListMode='contacts';
+ chatSelected=null;chatGroupSelected=null;chatBlockState=null;chatListMode=mode==='contacts'?'contacts':'chats';modal.classList.toggle('contacts-view',chatListMode==='contacts');modal.classList.toggle('chats-view',chatListMode==='chats');
  if(box)box.innerHTML='<div class="chat-empty">Загружаем сообщения…</div>';
  try{await chatEnsureProfile();await chatLoadProfiles('');renderNevieQuickContacts();let saved='';try{saved=localStorage.getItem('nevie_last_chat_'+authSession.user.id)||''}catch(_){}const peer=chatProfiles.find(x=>x.id===saved);if(peer)await chatSelect(peer)}
  catch(e){if(box)box.innerHTML='<div class="chat-empty">Не удалось открыть сообщения: '+chatEscape(e.message)+'</div>';else console.error(e)}
@@ -1343,7 +1343,7 @@ async function chatLoadProfiles(term){
    for(const m of (recentMessages||[])){const peer=m.sender_id===authSession.user.id?m.recipient_id:m.sender_id;if(peer&&!lastMessageByPeer.has(peer))lastMessageByPeer.set(peer,m)}
   }catch(e){console.warn('Не удалось загрузить превью сообщений:',e)}
   box.innerHTML='';
- if(!chatProfiles.length){box.innerHTML=term?'<div class="chat-empty">Контакты не найдены.</div>':'<div class="chat-empty chat-no-contacts"><div>Контактов пока нет</div><button type="button" class="chat-add-first" onclick="chatOpenAddContact()">＋ Добавить контакт</button></div>';return}
+ if(chatListMode==='chats')chatProfiles=chatProfiles.filter(p=>lastMessageByPeer.has(p.id));if(!chatProfiles.length){box.innerHTML=chatListMode==='chats'?'<div class="chat-empty chat-no-contacts"><div>Пока нет переписок</div><button type="button" class="chat-add-first" onclick="chatOpenAddContact()">＋ Начать чат</button></div>':(term?'<div class="chat-empty">Контакты не найдены.</div>':'<div class="chat-empty chat-no-contacts"><div>Контактов пока нет</div><button type="button" class="chat-add-first" onclick="chatOpenAddContact()">＋ Добавить контакт</button></div>');return}
  for(const p of chatProfiles){const row=document.createElement('div');row.className='chat-user-row';const b=document.createElement('button');b.type='button';b.className='chat-user'+(chatSelected?.id===p.id?' active':'')+(chatOnlineUsers.has(p.id)?' is-online':'');b.dataset.userId=p.id;const av=document.createElement('span');av.className='chat-avatar';av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase();if(p.avatar_visible!==false&&p.avatar_url){const im=document.createElement('img');im.src=p.avatar_url;im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:50%';im.onerror=()=>{im.remove();av.textContent=(p.display_name||p.username||'?').slice(0,1).toUpperCase()};av.textContent='';av.append(im)}const names=document.createElement('span');names.className='chat-user-name';names.innerHTML='<b>'+chatEscape((chatListMode==='contacts'&&chatContactAliases[p.id])||p.display_name||p.username)+'</b>';const last=lastMessageByPeer.get(p.id);if(last){const preview=document.createElement('small');preview.className='chat-user-preview';let previewText=String(last.body||'');if(previewText.startsWith('MEDIA:')){try{const media=JSON.parse(previewText.slice(6));previewText=media.mime?.startsWith('image/')?'📷 Фото':media.mime?.startsWith('video/')?'▣ Видео':'🎤 Голосовое сообщение'}catch{previewText='Вложение'}}preview.textContent=(last.sender_id===authSession.user.id?'Вы: ':'')+previewText.replace(/\s+/g,' ').slice(0,42);preview.title=previewText;names.append(preview)}b.append(av,names);b.onclick=()=>chatSelect(p);const more=document.createElement('button');more.type='button';more.className='chat-more';more.textContent='⋮';more.setAttribute('aria-label','Действия с контактом');more.onclick=e=>{e.stopPropagation();chatShowUserMenu(p,more)};row.append(b,more);box.append(row)}
 }
 async function chatLoadGroups(){
@@ -1716,9 +1716,9 @@ window.addEventListener('popstate',()=>{
 });
 initSettingsNavigation();
 function setNavActive(id){['navMessages','navContacts','navSettings','navProfile'].forEach(x=>$(x)?.classList.toggle('active',x===id));$('settingsPage').classList.add('hidden');document.body.classList.toggle('messenger-open-nav',id==='navMessages'||id==='navContacts')}
-$('navMessages').onclick=()=>{setNavActive('navMessages');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('profileModal').classList.add('hidden');$('messengerModal').classList.remove('hidden');chatOpen()};
+$('navMessages').onclick=()=>{setNavActive('navMessages');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('profileModal').classList.add('hidden');$('messengerModal').classList.remove('hidden');chatOpen('chats')};
 
-$('navContacts').onclick=()=>{setNavActive('navContacts');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('messengerModal').classList.remove('hidden');chatOpen();setTimeout(()=>$('chatSearch')?.focus(),250)};
+$('navContacts').onclick=()=>{setNavActive('navContacts');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('messengerModal').classList.remove('hidden');chatOpen('contacts');setTimeout(()=>$('chatSearch')?.focus(),250)};
 $('navProfile').onclick=()=>{setNavActive('navProfile');$('settingsPage').classList.add('hidden');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');if(authSession){showSettingsHub();$('settingsPage').classList.remove('hidden');nevieSettingsOpen=true;loadSettingsAccount()}else $('authModal').classList.remove('hidden')};
 $('navSettings').onclick=async()=>{setNavActive('navSettings');$('appMain').classList.add('hidden');$('messengerModal').classList.add('hidden');$('profileModal').classList.add('hidden');if(chatRealtime){await supabaseClient.removeChannel(chatRealtime);chatRealtime=null}showSettingsHub();$('settingsPage').classList.remove('hidden');nevieSettingsOpen=true;history.pushState({nevie:'settings-hub'},'','#settings');await loadSettingsAccount()};
 
@@ -1853,4 +1853,46 @@ initAuth();
 
 $('settingsSwitchAccount').addEventListener('click',async()=>{if(!confirm('Выйти из текущего аккаунта и войти в другой?'))return;try{const client=await ensureSupabaseClient();const {error}=await client.auth.signOut();if(error)throw error;authSession=null;updateAuthUI();$('settingsPage').classList.add('hidden');$('authModal').classList.remove('hidden');authShowChoice();}catch(e){alert('Не удалось сменить аккаунт: '+(e.message||'ошибка'))}});
 $('settingsDeleteAccount').addEventListener('click',async()=>{if(!authSession){alert('Сначала войди в аккаунт.');return}if(!confirm('Удалить аккаунт Nevie без возможности восстановления? Все данные аккаунта могут быть потеряны.'))return;const btn=$('settingsDeleteAccount');btn.disabled=true;btn.textContent='Удаляем аккаунт...';try{const client=await ensureSupabaseClient();const {error}=await client.rpc('delete_my_nevie_account');if(error)throw error;await client.auth.signOut();authSession=null;updateAuthUI();$('settingsPage').classList.add('hidden');$('authModal').classList.remove('hidden');authShowChoice();alert('Аккаунт удалён.')}catch(e){alert('Не удалось удалить аккаунт: '+(e.message||'ошибка'))}finally{btn.disabled=false;btn.textContent='Удалить аккаунт'}});
-</script></body></html>
+</script>
+<style id="nevie-floating-nav-and-distinct-lists">
+/* Floating navigation: a single glass capsule, no square button tiles. */
+#bottomNav.bottom-nav,.bottom-nav{
+ position:fixed!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;
+ bottom:calc(12px + env(safe-area-inset-bottom))!important;
+ width:min(390px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)))!important;
+ max-width:calc(100vw - 28px)!important;box-sizing:border-box!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:3px!important;padding:7px 9px!important;
+ border:1px solid rgba(135,174,211,.22)!important;border-radius:999px!important;
+ background:rgba(13,22,35,.76)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(1.45)!important;backdrop-filter:blur(24px) saturate(1.45)!important;
+ box-shadow:0 10px 34px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ overflow:visible!important;
+}
+#bottomNav.bottom-nav button,.bottom-nav button{
+ min-width:0!important;min-height:48px!important;height:48px!important;
+ padding:4px 2px!important;margin:0!important;border:0!important;
+ border-radius:999px!important;background:transparent!important;
+ box-shadow:none!important;outline:none!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:2px!important;color:#91a5bd!important;font-size:10px!important;font-weight:650!important;
+}
+#bottomNav.bottom-nav button .nav-icon,.bottom-nav button .nav-icon{
+ display:block!important;font-size:20px!important;line-height:1!important;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#bottomNav.bottom-nav button.active,.bottom-nav button.active{
+ color:#fff!important;background:rgba(69,145,207,.18)!important;
+ border:0!important;box-shadow:inset 0 0 0 1px rgba(103,178,235,.14)!important;
+}
+#bottomNav.bottom-nav button.active .nav-icon{color:#75c8ff!important}
+#messengerModal .chat-sidebar:after{content:none!important;display:none!important}
+#messengerModal.contacts-view .chat-sidebar:before{content:"Контакты"!important}
+#messengerModal.chats-view .chat-sidebar:before{content:"Чаты"!important}
+body{padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+@media(max-width:380px){
+ #bottomNav.bottom-nav,.bottom-nav{width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important;padding:6px!important;gap:1px!important}
+ #bottomNav.bottom-nav button{font-size:9px!important;min-height:46px!important;height:46px!important}
+}
+</style></body></html>
