@@ -726,7 +726,7 @@ async function chatSelectGroup(g){
 function chatBuildBubble(m,uid){
  const raw=String(m.body||''),edited=raw.includes(chatEditedMark),clean=raw.replace(chatEditedMark,'');
  const b=document.createElement('div');b.className='chat-bubble'+(m.sender_id===uid?' mine':'');b.dataset.messageId=m.id||'';b.dataset.messageBody=clean;b.dataset.messageMine=m.sender_id===uid?'1':'0';
- const reply=clean.match(/^↪ Ответ на: ([\\s\\S]*?)\\n([\\s\\S]*)$/);let body=reply?reply[2]:clean;
+ const reply=clean.match(/^↪ Ответ на: ([\s\S]*?)\n([\s\S]*)$/);let body=reply?reply[2]:clean;
  if(reply){const quote=document.createElement('div');quote.className='chat-reply-quote';quote.textContent=reply[1];b.append(quote)}
  if(body.startsWith('MEDIA:')){
   try{const media=JSON.parse(body.slice(6));let el;
